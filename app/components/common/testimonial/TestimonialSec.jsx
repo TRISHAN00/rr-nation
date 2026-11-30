@@ -79,9 +79,8 @@ export default function TestimonialSec({ data }) {
             1024: { slidesPerView: 2 },
           }}
         >
-          {testimonials?.map((testimonial) => (
-              
-            <SwiperSlide>
+          {testimonials?.map((testimonial, index) => (
+            <SwiperSlide key={testimonial?.id ?? index}>
               <TestimonialCard testimonial={testimonial} />
             </SwiperSlide>
           ))}

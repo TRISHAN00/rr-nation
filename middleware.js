@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export function middleware(request) {
   const token = request.cookies.get("authToken")?.value;
-  const role = request.cookies.get("userRole")?.value;
+  const role = (request.cookies.get("userRole")?.value || "").toLowerCase();
   const { pathname } = request.nextUrl;
 
   const isUserLogin = pathname.startsWith("/accounts/login");
@@ -37,11 +37,14 @@ export function middleware(request) {
     );
   }
 
-  // User trying to access admin dashboard
-  if (role === "user" && isDashboard) {
-    return NextResponse.redirect(
-      new URL("/profile", request.url)
-    );
+  // Only admins may use the admin dashboard. Unknown roles are not trusted.
+  if (isDashboard && role !== "admin") {
+    return NextResponse.redirect(new URL("/profile", request.url));
+  }
+
+  // Organizer areas are user/organizer sessions, never admin-only sessions.
+  if (isOrganizer && !["user", "organizer"].includes(role)) {
+    return NextResponse.redirect(new URL("/accounts/login", request.url));
   }
 
   return NextResponse.next();

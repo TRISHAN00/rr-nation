@@ -202,7 +202,7 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
                   />
                 ) : (
                   <div className="flex items-center justify-center min-h-[200px] border border-dashed rounded-md text-muted-foreground text-sm bg-background">
-                    No template code found. Paste HTML tags in the "HTML Code" panel to verify your rendering.
+                    No template code found. Paste HTML tags in the &quot;HTML Code&quot; panel to verify your rendering.
                   </div>
                 )}
               </TabsContent>

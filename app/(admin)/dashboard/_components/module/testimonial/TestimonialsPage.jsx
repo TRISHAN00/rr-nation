@@ -179,7 +179,7 @@ export default function TestimonialsPage() {
                 </DropdownMenu>
               </div>
               <p className="text-card-foreground mb-4 leading-relaxed">
-                "{testimonial.quote}"
+                &quot;{testimonial.quote}&quot;
               </p>
               <div className="flex items-center justify-between border-t border-border pt-4">
                 <div className="flex items-center gap-3">

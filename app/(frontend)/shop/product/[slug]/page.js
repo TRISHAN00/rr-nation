@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getProductBySlug } from "@/services/product.service";
 import { useShopCart } from "@/hooks/useShopCart";
-import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import {
   Carousel,
@@ -16,6 +15,7 @@ import {
   CarouselPrevious,
 } from "@/app/components/ui/carousel";
 import InnerBanner from "@/app/components/common/InnerBanner";
+import { cn } from "@/lib/utils";
 import ProductCard from "../../_components/ProductCard";
 import {
   ArrowLeft,
@@ -30,17 +30,66 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-const joinValues = (value) =>
-  Array.isArray(value) ? value.join(", ") : value || "";
+const toOptionText = (item) => {
+  if (item && typeof item === "object") {
+    return String(
+      item.value ?? item.name ?? item.size ?? item.color ?? item.label ?? "",
+    ).trim();
+  }
+  return String(item ?? "").trim();
+};
+
+const toList = (value) => {
+  const items = Array.isArray(value) ? value : String(value || "").split(",");
+  return items.map(toOptionText).filter(Boolean);
+};
+
+const joinValues = (value) => toList(value).join(", ");
+
+const getProductOptions = (data) => ({
+  sizes: toList(
+    data?.sizes ?? data?.size ?? data?.availableSizes ?? data?.productSizes,
+  ),
+  colors: toList(
+    data?.colors ?? data?.color ?? data?.availableColors ?? data?.productColors,
+  ),
+});
+
+const findVariantId = (data, selectedSize, selectedColor) => {
+  if (data?.variantId !== undefined && data?.variantId !== null) {
+    return data.variantId;
+  }
+
+  const variants = [
+    ...(Array.isArray(data?.variants) ? data.variants : []),
+    ...(Array.isArray(data?.productVariants) ? data.productVariants : []),
+  ];
+  const matches = (option, selected) => {
+    if (!selected) return true;
+    const values = toList(option).map((value) => value.toLowerCase());
+    return values.length === 0 || values.includes(String(selected).toLowerCase());
+  };
+
+  const variant = variants.find(
+    (entry) =>
+      matches(entry?.size ?? entry?.sizes, selectedSize) &&
+      matches(entry?.color ?? entry?.colors, selectedColor),
+  );
+
+  return variant?.id ?? variant?.variantId ?? undefined;
+};
 
 export default function ProductPage({ params }) {
   const router = useRouter();
   const [slug, setSlug] = useState(null);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [selectedImage, setSelectedImage] = useState("");
   const [carouselApi, setCarouselApi] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
   const [buyNowLoading, setBuyNowLoading] = useState(false);
   const { addToCart, loading: cartLoading } = useShopCart();
 
@@ -53,6 +102,7 @@ export default function ProductPage({ params }) {
     const fetchProduct = async () => {
       try {
         setLoading(true);
+        setLoadError(null);
         const res = await getProductBySlug(slug);
         const data = res?.data || null;
         setProduct(data);
@@ -70,10 +120,19 @@ export default function ProductPage({ params }) {
               data.thumbnailImage ||
               "/placeholder.png",
           );
+          const options = getProductOptions(data);
+          setSelectedSize(options.sizes[0] || "");
+          setSelectedColor(options.colors[0] || "");
         }
       } catch (error) {
         console.error(error);
-      toast.error(error?.response?.data?.message || error?.response?.data?.error || error?.message || "Something went wrong");
+        const message =
+          error?.response?.data?.message ||
+          error?.response?.data?.error ||
+          error?.message ||
+          "Something went wrong";
+        setLoadError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }
@@ -81,8 +140,12 @@ export default function ProductPage({ params }) {
     fetchProduct();
   }, [slug]);
 
-  const images = [...(product?.images || [])].sort(
-    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+  const images = useMemo(
+    () =>
+      [...(product?.images || [])].sort(
+        (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+      ),
+    [product?.images],
   );
 
   useEffect(() => {
@@ -101,13 +164,13 @@ export default function ProductPage({ params }) {
       carouselApi.off("select", onSelect);
       carouselApi.off("reInit", onSelect);
     };
-  }, [carouselApi, product?.id]);
+  }, [carouselApi, images, product?.id]);
 
   useEffect(() => {
     if (!carouselApi || !images.length) return;
     carouselApi.scrollTo(selectedIndex, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [carouselApi, product?.id]);
+  }, [carouselApi, images, product?.id]);
 
   if (loading) {
     return (
@@ -128,7 +191,10 @@ export default function ProductPage({ params }) {
   if (!product) {
     return (
       <div className="container mx-auto px-4 py-24 text-center">
-        <h1 className="text-2xl font-bold mb-4">Product not found</h1>
+        <h1 className="text-2xl font-bold mb-4">
+          {loadError ? "Unable to load product" : "Product not found"}
+        </h1>
+        {loadError && <p className="mb-4 text-sm text-muted-foreground">{loadError}</p>}
         <Link href="/shop">
           <Button variant="outline">
             <ArrowLeft className="h-4 w-4 mr-2" /> Back to Shop
@@ -138,7 +204,14 @@ export default function ProductPage({ params }) {
     );
   }
 
-  const hasDiscount = product.salePrice && product.basePrice > product.salePrice;
+  const basePriceValue = Number(product.basePrice ?? product.price) || 0;
+  const salePriceValue = Number(product.salePrice) || 0;
+  const hasDiscount = salePriceValue > 0 && salePriceValue < basePriceValue;
+  const options = getProductOptions(product);
+  const sizes = options.sizes;
+  const colors = options.colors;
+  const variantId = findVariantId(product, selectedSize, selectedColor);
+
   const cartProductData = {
     name: product.name,
     imageUrl:
@@ -147,16 +220,33 @@ export default function ProductPage({ params }) {
       product.images?.[0]?.imageUrl ||
       product.images?.[0]?.url ||
       product.thumbnailImage,
-    basePrice: Number(product.basePrice) || Number(product.price) || 0,
-    salePrice:
-      Number(product.salePrice) > 0 &&
-      Number(product.salePrice) < (Number(product.basePrice) || Number(product.price) || 0)
-        ? Number(product.salePrice)
-        : 0,
+    basePrice: basePriceValue,
+    salePrice: hasDiscount ? salePriceValue : 0,
+    size: selectedSize || undefined,
+    color: selectedColor || undefined,
+    ...(variantId !== undefined ? { variantId } : {}),
+  };
+
+  const ensureVariantSelection = () => {
+    if (sizes.length > 0 && !selectedSize) {
+      toast.error("Please select a size");
+      return false;
+    }
+    if (colors.length > 0 && !selectedColor) {
+      toast.error("Please select a color");
+      return false;
+    }
+    return true;
+  };
+
+  const handleAddToCart = () => {
+    if (!ensureVariantSelection()) return;
+    addToCart(product.id, 1, cartProductData);
   };
 
   const handleBuyNow = async () => {
     if (product.stockQuantity <= 0 || cartLoading || buyNowLoading) return;
+    if (!ensureVariantSelection()) return;
     try {
       setBuyNowLoading(true);
       await addToCart(product.id, 1, cartProductData);
@@ -177,8 +267,8 @@ export default function ProductPage({ params }) {
     ["Medal Type", product.medalType],
     ["Event", product.eventName],
     ["Event Category", product.eventCategory],
-    ["Sizes", joinValues(product.sizes)],
-    ["Colors", joinValues(product.colors)],
+    ["Sizes", joinValues(product.sizes ?? product.size ?? product.availableSizes ?? product.productSizes)],
+    ["Colors", joinValues(product.colors ?? product.color ?? product.availableColors ?? product.productColors)],
     ["Tags", joinValues(product.tags)],
   ].filter(([, value]) => value !== null && value !== undefined && value !== "");
 
@@ -331,7 +421,7 @@ export default function ProductPage({ params }) {
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${product.stockQuantity > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
                   <Package className="h-3.5 w-3.5" />
-                  {product.stockQuantity > 0 ? `${product.stockQuantity} in stock` : "Out of stock"}
+                  {product.stockQuantity > 0 ? "In stock" : "Out of stock"}
                 </span>
                 {product.deliveryOptions?.length > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">
@@ -343,12 +433,66 @@ export default function ProductPage({ params }) {
                 </span>
               </div>
 
+              {(sizes.length > 0 || colors.length > 0) && (
+                <div className="mt-5 space-y-4 border-t border-border/60 pt-5">
+                  {sizes.length > 0 && (
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Size {selectedSize ? <span className="text-dark">· {selectedSize.toUpperCase()}</span> : null}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {sizes.map((size) => (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            className={cn(
+                              "min-w-10 rounded-md border px-3 py-1.5 text-sm font-medium uppercase transition-colors",
+                              selectedSize === size
+                                ? "border-brand bg-brand text-white"
+                                : "border-border bg-white text-dark hover:border-brand/50",
+                            )}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {colors.length > 0 && (
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Color {selectedColor ? <span className="text-dark">· {selectedColor.toUpperCase()}</span> : null}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {colors.map((color) => (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => setSelectedColor(color)}
+                            className={cn(
+                              "rounded-md border px-3 py-1.5 text-sm font-medium uppercase transition-colors",
+                              selectedColor === color
+                                ? "border-brand bg-brand text-white"
+                                : "border-border bg-white text-dark hover:border-brand/50",
+                            )}
+                          >
+                            {color}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <Button
                   size="lg"
                   className="h-10 w-full sm:w-auto sm:min-w-[180px] rounded-lg bg-dark text-sm font-semibold text-white hover:bg-brand"
                   disabled={product.stockQuantity <= 0 || cartLoading || buyNowLoading}
-                  onClick={() => addToCart(product.id, 1, cartProductData)}
+                  onClick={handleAddToCart}
                 >
                   {cartLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShoppingCart className="h-4 w-4 mr-2" />}
                   {cartLoading ? "Adding..." : "Add to Cart"}

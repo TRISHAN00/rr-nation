@@ -1,5 +1,6 @@
 "use client";
 
+import { Toaster } from "@/app/components/ui/sonner";
 import { ThemeProvider } from "@/app/(admin)/dashboard/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ const OrganizerDashboardLayout = ({ children }) => {
           <div className="min-h-screen flex items-center justify-center bg-background">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+          <Toaster position="top-right" richColors />
         </AuthProvider>
       </ThemeProvider>
     );
@@ -74,6 +76,7 @@ const OrganizerDashboardLayout = ({ children }) => {
             </div>
           </div>
         </OrganizerEventProvider>
+        <Toaster position="top-right" richColors />
       </AuthProvider>
     </ThemeProvider>
   );

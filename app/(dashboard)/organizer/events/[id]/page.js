@@ -9,6 +9,8 @@ import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { useDashboardOrganizerEvents } from "../../context/OrganizerEventContext";
 import OrganizerTicketList from "../_components/tickets/OrganizerTicketList";
+import OrganizerRegFormFieldList from "../_components/regFormFields/OrganizerRegFormFieldList";
+import OrganizerCouponList from "../_components/coupons/OrganizerCouponList";
 
 const statusBadge = (status) => {
   const s = String(status || "").toLowerCase();
@@ -64,6 +66,8 @@ export default function OrganizerEventDetailPage() {
       </Card>
 
       <OrganizerTicketList eventId={event.id} />
+      <OrganizerRegFormFieldList eventId={event.id} />
+      <OrganizerCouponList eventId={event.id} />
     </div>
   );
 }

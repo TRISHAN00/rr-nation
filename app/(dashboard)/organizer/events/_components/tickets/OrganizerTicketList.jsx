@@ -32,8 +32,9 @@ export default function OrganizerTicketList({ eventId }) {
   }, [fetchTickets]);
 
   return (
-    <div className="space-y-4">
+    <>
       <OrganizerTicketHeader eventId={eventId} onRefresh={fetchTickets} />
+
       <Card className="border-border bg-card shadow-sm overflow-hidden">
         <CardContent className="p-0">
           <Table>
@@ -47,6 +48,6 @@ export default function OrganizerTicketList({ eventId }) {
           </Table>
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }

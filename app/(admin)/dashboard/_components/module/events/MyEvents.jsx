@@ -1,23 +1,20 @@
-"use client"
+"use client";
 import { Badge } from "@/app/components/ui/badge";
-import { EventDetailDialog } from "@/components/dashboard/EventDetailDialog";
-import { EventFilters } from "@/components/dashboard/EventFilters";
-import { StatusBadge } from "@/components/dashboard/StatusBadge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/app/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/app/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -25,18 +22,60 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { mockEvents } from "@/data/mockData";
-import { useToast } from "@/hooks/use-toast";
+} from "@/app/components/ui/table";
 import { format, parseISO } from "date-fns";
 import { Download, Eye, MoreHorizontal, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
+import { EventDetailDialog } from "./EventDetailDialog";
+
+function EventFilters({
+  searchName,
+  onSearchNameChange,
+  filterDate,
+  onFilterDateChange,
+  onClearFilters,
+}) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <input
+        value={searchName}
+        onChange={(event) => onSearchNameChange?.(event.target.value)}
+        placeholder="Search events"
+        className="h-9 rounded-md border border-border bg-background px-3 text-sm"
+      />
+      <input
+        type="date"
+        value={filterDate}
+        onChange={(event) => onFilterDateChange?.(event.target.value)}
+        className="h-9 rounded-md border border-border bg-background px-3 text-sm"
+      />
+      <Button variant="outline" onClick={onClearFilters}>
+        Clear
+      </Button>
+    </div>
+  );
+}
+
+function StatusBadge({ status, type }) {
+  const value = String(status || "").toLowerCase();
+  const tone =
+    value === "cancelled" || value === "failed"
+      ? "destructive"
+      : value === "open" || value === "paid" || value === "completed"
+        ? "default"
+        : "secondary";
+  return (
+    <Badge variant={tone}>
+      {type ? `${type}: ` : ""}
+      {status || "N/A"}
+    </Badge>
+  );
+}
 
 export default function MyEvents() {
-  const { toast } = useToast();
-
-  const [events, setEvents] = useState(mockEvents);
+  const [events, setEvents] = useState([]);
   const [searchName, setSearchName] = useState("");
   const [filterDate, setFilterDate] = useState("");
   const [cancellingEvent, setCancellingEvent] = useState(null);
@@ -81,11 +120,9 @@ export default function MyEvents() {
       )
     );
 
-    toast({
-      title: "Registration Cancelled",
-      description: `Your registration for "${cancellingEvent.name}" has been cancelled.`,
-      variant: "destructive",
-    });
+    toast.error(
+      `Your registration for "${cancellingEvent.name}" has been cancelled.`,
+    );
 
     setCancellingEvent(null);
     setIsCancelDialogOpen(false);

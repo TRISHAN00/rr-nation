@@ -17,12 +17,31 @@ import {
     TableRow,
 } from "@/app/components/ui/table";
 import {
+    CheckCircle2,
+    Clock3,
     Eye,
-    Loader2
+    Loader2,
+    XCircle,
 } from "lucide-react";
 
-export default function UserRegList({registeredUsers, loading}) {
-    console.log(registeredUsers)
+const getStatusMeta = (status) => {
+    const value = String(status ?? "").toLowerCase();
+
+    if (["completed", "paid", "approved", "active"].includes(value)) {
+        return { icon: CheckCircle2, label: "Completed", className: "bg-emerald-500/10 text-emerald-600" };
+    }
+    if (["pending", "processing", "initializing"].includes(value)) {
+        return { icon: Clock3, label: "Pending", className: "bg-amber-500/10 text-amber-600" };
+    }
+
+    return {
+        icon: XCircle,
+        label: value ? value.charAt(0).toUpperCase() + value.slice(1) : "Unknown",
+        className: "bg-muted text-muted-foreground",
+    };
+};
+
+export default function UserRegList({registeredUsers, loading, onViewDetails}) {
   return (
     <Card className="border-border bg-card shadow-sm overflow-hidden">
         <CardContent className="p-0">
@@ -52,7 +71,8 @@ export default function UserRegList({registeredUsers, loading}) {
                 </TableRow>
               ) : (
                 registeredUsers.map((reg) => {
-                
+                  const { icon: StatusIcon, label, className } = getStatusMeta(reg.status);
+
                   return (
                     <TableRow
                       key={reg.id}
@@ -97,17 +117,17 @@ export default function UserRegList({registeredUsers, loading}) {
                       <TableCell className="text-center">
                         <Badge
                           variant="outline"
-                          className={`${status.className} border font-medium`}
+                          className={`${className} border font-medium`}
                         >
-                          <status.icon className="h-3 w-3 mr-1" />
-                          {status.label}
+                          <StatusIcon className="h-3 w-3 mr-1" />
+                          {label}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleViewDetails(reg)}
+                          onClick={() => onViewDetails?.(reg)}
                           className="h-8 border-border hover:bg-muted"
                         >
                           <Eye className="h-3.5 w-3.5 mr-2" /> Details

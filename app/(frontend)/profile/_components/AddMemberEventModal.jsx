@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/app/components/ui/select";
-import { createMemberEvent } from "@/services/member.service";
+import { addMemberEvent } from "@/services/member.service";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -51,7 +51,7 @@ export default function AddMemberEventModal({ onEventAdded }) {
     setLoading(true);
 
     try {
-      const response = await createMemberEvent(formData);
+      const response = await addMemberEvent(formData);
 
       // Handle custom standard response structures
       if (response?.statusCode === 200 || response?.id || response?.success) {

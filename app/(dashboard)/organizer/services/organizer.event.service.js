@@ -1,9 +1,21 @@
 import api from "@/lib/api";
 
 // Admin-like pattern: list/update return data, create/get/delete return axios response
-export const getAllOrganizerEvents = async (page = 1, limit = 10) => {
+export const getAllOrganizerEvents = async (
+  page = 1,
+  limit = 10,
+  search = "",
+  eventStage = "",
+  eventType = "",
+) => {
   const { data } = await api.get("/organizer/event/all", {
-    params: { page, limit },
+    params: {
+      page,
+      limit,
+      search: search || "",
+      eventStage: eventStage || "",
+      eventType: eventType || "",
+    },
   });
   return data;
 };

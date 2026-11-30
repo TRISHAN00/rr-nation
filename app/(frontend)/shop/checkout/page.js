@@ -214,6 +214,7 @@ export default function ShopCheckoutPage() {
   };
 
   const handleApplyCoupon = async () => {
+    if (!isAuthenticated) return toast.error("Sign in to apply a coupon");
     if (!couponCode.trim()) return toast.error("Enter a coupon code");
     setCouponLoading(true);
     const code = couponCode.trim();
@@ -265,7 +266,7 @@ export default function ShopCheckoutPage() {
   const summaryTotals = summary?.summary || null;
   const rawProductPrice = Number(summaryTotals?.productPrice ?? shopSubtotal) || 0;
   const productDiscount = Number(summaryTotals?.productDiscountPrice || 0) || 0;
-  const effectiveSubtotal = Math.max(0, rawProductPrice - productDiscount) || shopSubtotal;
+  const effectiveSubtotal = Math.max(0, rawProductPrice - productDiscount);
   const couponDiscountValue = Number(summaryTotals?.couponDiscount ?? shopCouponDiscount) || 0;
   const deliveryFeeValue = Number(summaryTotals?.deliveryFee ?? summaryTotals?.shippingCharge ?? deliveryFee) || 0;
   const shippingDiscount = Number(summaryTotals?.shippingDiscount || 0) || 0;
@@ -500,6 +501,11 @@ export default function ShopCheckoutPage() {
                           <div className="flex-1 min-w-0">
                             <h3 className="font-semibold text-[#001819] text-sm truncate">{item.name}</h3>
                             {item.variantName && <p className="text-xs text-gray-500">{item.variantName}</p>}
+                            {(item.size || item.color) && (
+                              <p className="text-xs text-gray-500">
+                                {[item.size ? `Size: ${item.size}` : "", item.color ? `Color: ${item.color}` : ""].filter(Boolean).join(" · ")}
+                              </p>
+                            )}
                             <p className="text-xs text-gray-500">
                               ৳ {unit.toLocaleString()} each
                               {hasItemDiscount && (
@@ -560,7 +566,11 @@ export default function ShopCheckoutPage() {
               {/* Shop Coupon */}
               <div className="border-t pt-4">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Shop Coupon</p>
-                {shopSummary?.coupon ? (
+                {!isAuthenticated ? (
+                  <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-sm text-gray-500">
+                    Sign in to apply a coupon code.
+                  </p>
+                ) : shopSummary?.coupon ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                     <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><Tag size={14} /> Applied</span>
                     <div className="flex items-center gap-3">

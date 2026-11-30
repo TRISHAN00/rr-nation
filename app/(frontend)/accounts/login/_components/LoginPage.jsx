@@ -15,6 +15,20 @@ import { Eye, EyeOffIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+const getSafeRedirectPath = (value, fallback = "/") => {
+  if (typeof value !== "string" || !value.startsWith("/")) return fallback;
+  if (value.startsWith("//") || value.includes("\\")) return fallback;
+
+  try {
+    const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
+    const url = new URL(value, origin);
+    if (url.origin !== origin) return fallback;
+    return `${url.pathname}${url.search}${url.hash}` || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export default function LoginPage({ redirectTo = "/" }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,16 +38,17 @@ export default function LoginPage({ redirectTo = "/" }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("rememberMe") === "true";
-    }
-    return false;
-  });
+  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMeLoaded, setRememberMeLoaded] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("rememberMe", rememberMe);
-  }, [rememberMe]);
+    setRememberMe(localStorage.getItem("rememberMe") === "true");
+    setRememberMeLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (rememberMeLoaded) localStorage.setItem("rememberMe", String(rememberMe));
+  }, [rememberMe, rememberMeLoaded]);
 
   /**
    * SHARED SESSION HANDLER
@@ -60,9 +75,12 @@ export default function LoginPage({ redirectTo = "/" }) {
 
     // REDIRECT LOGIC:
     const urlRedirect = searchParams.get("redirectTo");
-    const finalPath = overridePath || urlRedirect || redirectTo || "/";
-    
-    console.log("Auth Success. Redirecting to:", finalPath);
+    const savedRedirect = localStorage.getItem("postLoginRedirect");
+    if (savedRedirect) localStorage.removeItem("postLoginRedirect");
+    const finalPath = getSafeRedirectPath(
+      overridePath || urlRedirect || savedRedirect || redirectTo || "/",
+    );
+
     router.push(finalPath);
   }, [fetchCart, refreshProfile, router, redirectTo, syncGuestCart, syncShopGuestCart, searchParams]);
 
@@ -132,7 +150,7 @@ export default function LoginPage({ redirectTo = "/" }) {
   const onGoogleLogin = () => {
     // If redirectTo was passed in URL, prioritize that, otherwise use prop
     const urlRedirect = searchParams.get("redirectTo");
-    const pathToSave = urlRedirect || redirectTo || "/";
+    const pathToSave = getSafeRedirectPath(urlRedirect || redirectTo || "/");
     
     localStorage.setItem("postLoginRedirect", pathToSave);
     window.location.href = "https://api.runrisenation.com/auth/google/login";

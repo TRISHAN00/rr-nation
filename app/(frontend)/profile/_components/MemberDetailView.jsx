@@ -21,6 +21,17 @@ const PAYMENT_STATUS_LABELS = {
   failed: "Payment Failed",
 };
 
+function DataRow({ label, value }) {
+  return (
+    <div className="flex justify-between items-center py-3 border-b border-muted last:border-0 hover:bg-muted/30 px-2 rounded-md transition-colors">
+      <span className="text-xs sm:text-sm text-muted-foreground font-medium">{label}</span>
+      <span className="text-xs sm:text-sm text-foreground font-semibold truncate max-w-45 sm:max-w-xs text-right">
+        {value ?? "N/A"}
+      </span>
+    </div>
+  );
+}
+
 export default function MemberDetailView({ member }) {
   const [open, setOpen] = useState(false);
 
@@ -29,15 +40,6 @@ export default function MemberDetailView({ member }) {
   const hasData = Object.keys(profile).length > 0;
 
   const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/DUkNdmvMZFAJaTbt5bBjq0?s=cl&p=i&ilr=2";
-
-  const DataRow = ({ label, value }) => (
-    <div className="flex justify-between items-center py-3 border-b border-muted last:border-0 hover:bg-muted/30 px-2 rounded-md transition-colors">
-      <span className="text-xs sm:text-sm text-muted-foreground font-medium">{label}</span>
-      <span className="text-xs sm:text-sm text-foreground font-semibold truncate max-w-45 sm:max-w-xs text-right">
-        {value ?? "N/A"}
-      </span>
-    </div>
-  );
 
   if (!hasData) {
     return (

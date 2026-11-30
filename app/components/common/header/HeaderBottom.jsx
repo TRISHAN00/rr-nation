@@ -52,7 +52,7 @@ export default function HeaderBottom() {
         <div className="flex gap-3">
           {!isAuthenticated ? (
             <>
-              <Link href={`/accounts/login?redirect=${pathname}`}>
+              <Link href={`/accounts/login?redirectTo=${encodeURIComponent(pathname)}`}>
                 <FillButton>Login</FillButton>
               </Link>
             </>

@@ -1,7 +1,8 @@
 "use client";
 import { AuthProvider } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Toaster } from "@/app/components/ui/sonner";
 import { DashboardHeader } from "./_components/DashboardHeader";
 import { DashboardSidebar } from "./_components/DashboardSidebar";
@@ -11,7 +12,25 @@ import MemberProvider from "./context/MemberContext";
 import { ThemeProvider } from "./context/ThemeContext";
 
 const DashboardLayout = ({ children }) => {
+  const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [roleChecked, setRoleChecked] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const role = (localStorage.getItem("userRole") || "").toLowerCase();
+    const token = localStorage.getItem("authToken");
+    if (!token || role !== "admin") {
+      router.replace(token ? "/profile" : "/admin/login");
+      return;
+    }
+    setIsAdmin(true);
+    setRoleChecked(true);
+  }, [router]);
+
+  if (!roleChecked || !isAdmin) {
+    return null;
+  }
 
   return (
     <ThemeProvider>

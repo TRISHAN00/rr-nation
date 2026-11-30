@@ -29,7 +29,9 @@ export default function CartDetailModal({ open, onClose, cartData }) {
   } = useCart();
   const { isAuthenticated } = useAuthContext();
 
-  const [activeTab, setActiveTab] = useState("shop");
+  const [activeTab, setActiveTab] = useState(
+    cartData?.items?.some((item) => item.itemType === "product") ? "shop" : "events",
+  );
   const [eventCouponCode, setEventCouponCode] = useState("");
   const [eventCouponLoading, setEventCouponLoading] = useState(false);
   const [shopCouponCode, setShopCouponCode] = useState("");
@@ -64,6 +66,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
   };
 
   const handleApplyEventCoupon = async () => {
+    if (!isAuthenticated) return toast.error("Sign in to apply a coupon");
     if (!eventCouponCode.trim()) return toast.error("Enter a coupon code");
     setEventCouponLoading(true);
     try {
@@ -75,6 +78,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
   };
 
   const handleApplyShopCoupon = async () => {
+    if (!isAuthenticated) return toast.error("Sign in to apply a coupon");
     if (!shopCouponCode.trim()) return toast.error("Enter a coupon code");
     setShopCouponLoading(true);
     try { await applyShopCoupon(shopCouponCode.trim()); toast.success("Coupon applied!"); setShopCouponCode(""); }
@@ -161,6 +165,11 @@ export default function CartDetailModal({ open, onClose, cartData }) {
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-[#001819] text-sm truncate">{item.name}</h4>
                           {item.variantName && <p className="text-xs text-gray-500">{item.variantName}</p>}
+                          {(item.size || item.color) && (
+                            <p className="text-xs text-gray-500">
+                              {[item.size ? `Size: ${item.size}` : "", item.color ? `Color: ${item.color}` : ""].filter(Boolean).join(" · ")}
+                            </p>
+                          )}
                           <p className="text-xs text-[#00a19a] font-semibold">
                             ৳ {unit.toLocaleString()} each
                             {hasItemDiscount && (
@@ -202,7 +211,11 @@ export default function CartDetailModal({ open, onClose, cartData }) {
               {/* Shop Coupon */}
               <div className="bg-white border rounded-xl p-4">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Shop Coupon</p>
-                {shopSummary?.coupon ? (
+                {!isAuthenticated ? (
+                  <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                    Sign in to apply a coupon code.
+                  </p>
+                ) : shopSummary?.coupon ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                     <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><Tag size={14} /> Applied</span>
                     <div className="flex items-center gap-3">
@@ -288,7 +301,11 @@ export default function CartDetailModal({ open, onClose, cartData }) {
               {/* Event Coupon */}
               <div className="bg-white border rounded-xl p-4">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Event Coupon</p>
-                {eventDiscount > 0 ? (
+                {!isAuthenticated ? (
+                  <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                    Sign in to apply a coupon code.
+                  </p>
+                ) : eventDiscount > 0 ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                     <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><Tag size={14} /> Applied</span>
                     <div className="flex items-center gap-3">

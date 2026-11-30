@@ -10,7 +10,7 @@ export const metadata = {
   openGraph: {
     title: "RunRise Nation Blog - Elevate Your Running Journey",
     description: "Expert advice and inspiring stories from the heart of the Bangladesh running community.",
-    url: "https://runrisenation.com/blog",
+    url: "/blogs",
     type: "website",
   },
 };

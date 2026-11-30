@@ -18,7 +18,7 @@ export default function PaymentCancel() {
         </h1>
         <PaymentStatusCheck />
         <p className="text-gray-600 mb-8">
-          You have cancelled the payment process. Don't worry, your items are still safe in your cart.
+          You have cancelled the payment process. Don&apos;t worry, your items are still safe in your cart.
         </p>
 
         <div className="space-y-3">

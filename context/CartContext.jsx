@@ -124,11 +124,24 @@ export function CartProvider({ children }) {
   const getShopGuestItems = () => {
     if (typeof window === "undefined") return [];
     try {
-      return JSON.parse(localStorage.getItem(SHOP_GUEST_CART_KEY) || "[]");
+      const items = JSON.parse(localStorage.getItem(SHOP_GUEST_CART_KEY) || "[]");
+      if (!Array.isArray(items)) return [];
+      return items.map((item, index) => ({
+        ...item,
+        productId: item.productId ?? item.id,
+        tempId:
+          item.tempId ??
+          `legacy-${item.productId ?? item.id}-${item.size ?? ""}-${item.color ?? ""}-${index}`,
+      }));
     } catch {
       return [];
     }
   };
+
+  const createShopGuestLineId = () =>
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `shop-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
   // ── Derived: separated items ──
   const eventItems = cartData.items.filter((i) => i.itemType === "ticket");
@@ -147,9 +160,9 @@ export function CartProvider({ children }) {
   const summaryProductDiscount = toNumber(shopSummary?.productDiscountPrice, 0);
   const summaryEffectiveSubtotal = Math.max(0, summaryProductPrice - summaryProductDiscount);
 
-  const shopSubtotal = shopSummary
-    ? summaryEffectiveSubtotal || shopItemsSubtotal || summaryProductPrice
-    : shopItemsSubtotal;
+  const hasSummaryProductPrice =
+    shopSummary?.productPrice !== undefined && shopSummary?.productPrice !== null;
+  const shopSubtotal = hasSummaryProductPrice ? summaryEffectiveSubtotal : shopItemsSubtotal;
   const shopDiscount = shopSummary
     ? summaryProductDiscount || Math.max(0, summaryProductPrice - shopSubtotal)
     : 0;
@@ -183,7 +196,9 @@ export function CartProvider({ children }) {
 
       const mappedShopItems = shopGuestItems.map((item) =>
         normalizeShopCartItem({
-          id: item.id ?? item.tempId ?? item.productId,
+          id: item.tempId ?? item.id ?? item.productId,
+          tempId: item.tempId,
+          productId: item.productId ?? item.id,
           quantity: item.quantity,
           unitPrice: item.basePrice ?? item.baseUnitPrice ?? item.unitPrice,
           unitSalePrice:
@@ -199,6 +214,9 @@ export function CartProvider({ children }) {
             item.unitPrice,
           name: item.name || item.productName || "Product",
           imageUrl: item.imageUrl || item.thumbnailImage || null,
+          size: item.size,
+          color: item.color,
+          variantId: item.variantId,
           variantName: item.variantName,
         }),
       );
@@ -240,7 +258,7 @@ export function CartProvider({ children }) {
               0,
               toNumber(shopSummaryData.productPrice, 0) -
                 toNumber(shopSummaryData.productDiscountPrice, 0),
-            ) || sumLineTotals(mappedShop)
+            )
           : sumLineTotals(mappedShop);
         const normalizedShopSummary = shopSummaryData
           ? {
@@ -306,8 +324,9 @@ export function CartProvider({ children }) {
     const items = getGuestItems();
     if (items.length === 0) return;
 
-    try {
-      for (const item of items) {
+    const remaining = [...items];
+    for (const item of items) {
+      try {
         const data = new FormData();
         data.append("eventTicketId", item.eventTicketId);
         data.append("quantity", item.quantity);
@@ -315,7 +334,7 @@ export function CartProvider({ children }) {
         const textFields = [];
         let fileIndex = 1;
 
-        for (const [key, value] of Object.entries(item.participantData)) {
+        for (const [key, value] of Object.entries(item.participantData || {})) {
           if (typeof value === "string" && value.startsWith("data:image")) {
             const fileObj = base64ToFile(value, `${key}.png`);
             data.append("files", fileObj);
@@ -328,27 +347,49 @@ export function CartProvider({ children }) {
 
         data.append("formData", JSON.stringify(textFields));
         await eventAddToCartV2(data);
+
+        const syncedIndex = remaining.findIndex(
+          (entry) => entry.tempId === item.tempId,
+        );
+        if (syncedIndex >= 0) remaining.splice(syncedIndex, 1);
+        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(remaining));
+      } catch (error) {
+        console.error("Failed to sync a guest cart item:", error);
       }
-      localStorage.removeItem(GUEST_CART_KEY);
-      await fetchCart();
-    } catch (error) {
-      console.error("Failed to sync guest cart:", error);
     }
+
+    await fetchCart();
   };
 
   const syncShopGuestCart = async () => {
     const items = getShopGuestItems();
     if (items.length === 0) return;
 
-    try {
-      for (const item of items) {
-        await addShopCartItem({ productId: item.id, quantity: item.quantity });
+    const remaining = [...items];
+    for (const item of items) {
+      try {
+        const payload = {
+          productId: item.productId ?? item.id,
+          quantity: Math.max(1, toNumber(item.quantity, 1)),
+        };
+        if (item.size) payload.size = item.size;
+        if (item.color) payload.color = item.color;
+        if (item.variantId !== undefined && item.variantId !== null) {
+          payload.variantId = item.variantId;
+        }
+        await addShopCartItem(payload);
+
+        const syncedIndex = remaining.findIndex(
+          (entry) => entry.tempId === item.tempId,
+        );
+        if (syncedIndex >= 0) remaining.splice(syncedIndex, 1);
+        localStorage.setItem(SHOP_GUEST_CART_KEY, JSON.stringify(remaining));
+      } catch (error) {
+        console.error("Failed to sync a guest shop item:", error);
       }
-      localStorage.removeItem(SHOP_GUEST_CART_KEY);
-      await fetchCart();
-    } catch (error) {
-      console.error("Failed to sync shop guest cart:", error);
     }
+
+    await fetchCart();
   };
 
   const addToCart = async (payload, rawDataForGuest) => {
@@ -386,12 +427,27 @@ export function CartProvider({ children }) {
         ? salePriceRaw
         : 0;
     const effectivePrice = salePrice || basePrice || salePriceRaw;
+    const size = productData.size || undefined;
+    const color = productData.color || undefined;
+    const variantId =
+      productData.variantId !== undefined && productData.variantId !== null
+        ? productData.variantId
+        : undefined;
 
     if (token) {
-      await addShopCartItem({ productId, quantity: qty });
+      const payload = { productId, quantity: qty };
+      if (size) payload.size = size;
+      if (color) payload.color = color;
+      if (variantId !== undefined) payload.variantId = variantId;
+      await addShopCartItem(payload);
     } else {
       const currentItems = getShopGuestItems();
-      const existingIndex = currentItems.findIndex((item) => String(item.id) === String(productId));
+      const sameVariant = (item) =>
+        String(item.productId ?? item.id) === String(productId) &&
+        String(item.size || "") === String(size || "") &&
+        String(item.color || "") === String(color || "") &&
+        String(item.variantId ?? "") === String(variantId ?? "");
+      const existingIndex = currentItems.findIndex(sameVariant);
       if (existingIndex >= 0) {
         currentItems[existingIndex].quantity =
           Math.max(1, toNumber(currentItems[existingIndex].quantity, 1)) + qty;
@@ -407,6 +463,8 @@ export function CartProvider({ children }) {
       } else {
         currentItems.push({
           id: productId,
+          tempId: createShopGuestLineId(),
+          productId,
           quantity: qty,
           name: productData.name || "Product",
           imageUrl: productData.imageUrl || null,
@@ -414,6 +472,9 @@ export function CartProvider({ children }) {
           salePrice: salePrice || null,
           unitPrice: basePrice || effectivePrice,
           unitSalePrice: effectivePrice,
+          size: size || null,
+          color: color || null,
+          variantId: variantId ?? null,
         });
       }
       localStorage.setItem(SHOP_GUEST_CART_KEY, JSON.stringify(currentItems));
@@ -431,9 +492,11 @@ export function CartProvider({ children }) {
       await updateShopCartItem(itemId, { quantity });
     } else {
       const currentItems = getShopGuestItems();
-      const idx = currentItems.findIndex((item) => item.id === itemId);
+      const idx = currentItems.findIndex(
+        (item) => item.tempId === itemId || item.id === itemId,
+      );
       if (idx >= 0) {
-        currentItems[idx].quantity = quantity;
+        currentItems[idx].quantity = Math.max(1, toNumber(quantity, 1));
         localStorage.setItem(SHOP_GUEST_CART_KEY, JSON.stringify(currentItems));
       }
     }
@@ -458,6 +521,8 @@ export function CartProvider({ children }) {
   const applyShopCouponAction = async (code) => {
     const trimmed = (code || "").trim();
     if (!trimmed) throw new Error("Enter a coupon code");
+    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+    if (!token) throw new Error("Sign in to apply a coupon");
     const res = await applyShopCoupon(trimmed);
     await fetchCart();
     return res;
@@ -472,6 +537,8 @@ export function CartProvider({ children }) {
   const applyEventCouponAction = async (code) => {
     const trimmed = (code || "").trim();
     if (!trimmed) return { success: false, error: "Enter a coupon code" };
+    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+    if (!token) return { success: false, error: "Sign in to apply a coupon" };
     const response = await applyEventCouponApi({ coupon: trimmed });
     const responseData = response?.data?.data;
     const amount = responseData?.discountAmount;
@@ -501,7 +568,7 @@ export function CartProvider({ children }) {
         const currentItems = getShopGuestItems();
         localStorage.setItem(
           SHOP_GUEST_CART_KEY,
-          JSON.stringify(currentItems.filter((item) => item.tempId !== cartItemId && item.id !== cartItemId))
+          JSON.stringify(currentItems.filter((item) => item.tempId !== cartItemId)),
         );
       }
     } else {

@@ -15,7 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/app/components/ui/select";
-import { createEventTicket } from "@/services/admin/admin.event.ticket.service";
+import { createTicket } from "@/services/admin/admin.ticket.service";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -91,7 +91,7 @@ export default function CreateEventTicketModal({ open, setOpen, onTickets, event
         status: t.status,
       }));
 
-      await createEventTicket(eventId, payload);
+      await createTicket(payload);
 
       toast.success("Ticket(s) created successfully");
       resetForm();

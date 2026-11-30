@@ -1,14 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   reactCompiler: true,
-
-  experimental: {
-    turbo: false,
-  },
-
   images: {
-    domains: ["api.runrisenation.com", "cms.runrisenation.com"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "api.runrisenation.com",
+      },
+      {
+        protocol: "https",
+        hostname: "cms.runrisenation.com",
+      },
+    ],
   },
 };
 

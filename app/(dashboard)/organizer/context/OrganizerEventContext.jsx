@@ -6,8 +6,10 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
+import { useDebounce } from "@/hooks/useDebounce";
 import { toast } from "sonner";
 import {
   createOrganizerEvent,
@@ -33,22 +35,34 @@ export default function OrganizerEventProvider({ children }) {
   const [eventStage, setEventStage] = useState("");
 
   const router = useRouter();
+  const debouncedSearch = useDebounce(search, 400);
+  const requestRef = useRef(0);
 
   const fetchEvents = useCallback(async () => {
+    const requestId = ++requestRef.current;
+    const isLatest = () => requestId === requestRef.current;
     try {
       setLoading(true);
-      const response = await getAllOrganizerEvents(page, limit);
+      const response = await getAllOrganizerEvents(
+        page,
+        limit,
+        debouncedSearch,
+        eventStage === "all" ? "" : eventStage,
+        eventType === "all" ? "" : eventType,
+      );
+      if (!isLatest()) return;
       const data = response?.data || {};
       setEvents(data?.items || []);
       setTotalPages(data?.totalPages || 1);
       setTotalItems(data?.total || data?.count || 0);
     } catch (err) {
+      if (!isLatest()) return;
       console.error("Fetch Error:", err);
       toast.error(err?.response?.data?.message || "Failed to fetch events");
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
-  }, [page, limit]);
+  }, [page, limit, debouncedSearch, eventStage, eventType]);
 
   useEffect(() => {
     fetchEvents();

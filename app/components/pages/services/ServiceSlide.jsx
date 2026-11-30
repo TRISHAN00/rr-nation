@@ -78,8 +78,8 @@ export default function ServiceSlide({ data }) {
               1024: { slidesPerView: 3 },
             }}
           >
-            {ser?.map((service) => (
-              <SwiperSlide>
+            {ser?.map((service, index) => (
+              <SwiperSlide key={service?.id ?? index}>
                 <ServiceCard service={service} />
               </SwiperSlide>
             ))}

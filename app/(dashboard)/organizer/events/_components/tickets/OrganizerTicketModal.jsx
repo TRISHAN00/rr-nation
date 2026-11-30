@@ -2,10 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/app/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createOrganizerTicket, updateOrganizerTicket } from "../../../services/organizer.ticket.service";
@@ -24,19 +35,23 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([emptyTicket(eventId)]);
 
+  const resetForm = () => setRows([emptyTicket(eventId)]);
+
   useEffect(() => {
     if (!open) return;
     if (isEdit) {
-      setRows([{
-        ticketId: ticket.id,
-        name: ticket.name || "",
-        distance: ticket.distance || "",
-        price: ticket.price ?? "",
-        availableSlots: ticket.availableSlots ?? "",
-        status: ticket.status || "active",
-      }]);
+      setRows([
+        {
+          ticketId: ticket.id,
+          name: ticket.name || "",
+          distance: ticket.distance || "",
+          price: ticket.price ?? "",
+          availableSlots: ticket.availableSlots ?? "",
+          status: ticket.status ?? (ticket.isActive === false ? "inactive" : "active"),
+        },
+      ]);
     } else {
-      setRows([emptyTicket(eventId)]);
+      resetForm();
     }
   }, [open, isEdit, ticket, eventId]);
 
@@ -48,7 +63,9 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   const removeRow = (index) => setRows((prev) => prev.filter((_, i) => i !== index));
 
   const handleSubmit = async () => {
-    const invalid = rows.some((r) => !r.name?.trim() || !r.distance?.trim() || r.price === "" || r.availableSlots === "");
+    const invalid = rows.some(
+      (r) => !r.name?.trim() || !r.distance?.trim() || r.price === "" || r.availableSlots === "",
+    );
     if (invalid) {
       toast.warning("Please fill all ticket fields");
       return;
@@ -77,11 +94,13 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
           status: r.status,
         }));
         await createOrganizerTicket(payload);
-        toast.success("Ticket(s) created");
+        toast.success("Ticket(s) created successfully");
       }
+      resetForm();
       setOpen(false);
       onRefresh?.();
     } catch (error) {
+      console.error("Ticket save failed:", error);
       toast.error(error?.response?.data?.message || "Failed to save ticket");
     } finally {
       setLoading(false);
@@ -89,7 +108,13 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(val) => {
+        setOpen(val);
+        if (!val) resetForm();
+      }}
+    >
       <DialogContent className={isEdit ? "max-w-xl" : "max-w-4xl"}>
         <DialogHeader>
           <DialogTitle>{isEdit ? "Update Ticket" : "Create Event Tickets"}</DialogTitle>
@@ -97,30 +122,69 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
 
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
           {rows.map((row, index) => (
-            <div key={index} className={`grid gap-3 border p-3 rounded-lg bg-muted/30 items-end ${isEdit ? "md:grid-cols-2" : "md:grid-cols-6"}`}>
-              <Field label="Name">
-                <Input value={row.name} onChange={(e) => setRow(index, "name", e.target.value)} placeholder="Regular Ticket" />
-              </Field>
-              <Field label="Distance">
-                <Input value={row.distance} onChange={(e) => setRow(index, "distance", e.target.value)} placeholder="10 Km" />
-              </Field>
-              <Field label="Price (৳)">
-                <Input type="number" value={row.price} onChange={(e) => setRow(index, "price", e.target.value)} />
-              </Field>
-              <Field label="Slots">
-                <Input type="number" value={row.availableSlots} onChange={(e) => setRow(index, "availableSlots", e.target.value)} />
-              </Field>
-              <Field label="Status">
-                <Select value={row.status} onValueChange={(v) => setRow(index, "status", v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+            <div
+              key={index}
+              className={`grid gap-3 border p-3 rounded-lg bg-muted/30 items-end ${isEdit ? "md:grid-cols-2" : "md:grid-cols-6"}`}
+            >
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">Name</Label>
+                <Input
+                  placeholder="Regular Ticket"
+                  value={row.name}
+                  onChange={(e) => setRow(index, "name", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">Distance</Label>
+                <Input
+                  placeholder="10 Km"
+                  value={row.distance}
+                  onChange={(e) => setRow(index, "distance", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">Price (৳)</Label>
+                <Input
+                  type="number"
+                  placeholder="1500"
+                  value={row.price}
+                  onChange={(e) => setRow(index, "price", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">Slots</Label>
+                <Input
+                  type="number"
+                  placeholder="100"
+                  value={row.availableSlots}
+                  onChange={(e) => setRow(index, "availableSlots", e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">Status</Label>
+                <Select value={row.status} onValueChange={(value) => setRow(index, "status", value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="inactive">Inactive</SelectItem>
                   </SelectContent>
                 </Select>
-              </Field>
+              </div>
+
               {!isEdit && (
-                <Button variant="ghost" size="icon" onClick={() => removeRow(index)} disabled={rows.length === 1}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeRow(index)}
+                  disabled={rows.length === 1}
+                  className="mb-0.5"
+                >
                   <Trash2 className="h-4 w-4 text-red-500" />
                 </Button>
               )}
@@ -130,25 +194,23 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
 
         <div className="flex justify-between pt-4 border-t">
           {!isEdit ? (
-            <Button variant="outline" onClick={addRow}><Plus className="h-4 w-4 mr-1" /> Add More</Button>
-          ) : <div />}
+            <Button variant="outline" onClick={addRow}>
+              <Plus className="h-4 w-4 mr-1" /> Add More Tickets
+            </Button>
+          ) : (
+            <div />
+          )}
+
           <div className="flex gap-3">
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button onClick={handleSubmit} disabled={loading}>
-              {loading ? "Saving..." : isEdit ? "Save Changes" : "Save All Tickets"}
+              {loading ? (isEdit ? "Saving..." : "Creating...") : isEdit ? "Save Changes" : "Save All Tickets"}
             </Button>
           </div>
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
-      {children}
-    </div>
   );
 }

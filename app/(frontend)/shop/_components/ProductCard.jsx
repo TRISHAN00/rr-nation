@@ -26,6 +26,16 @@ export default function ProductCard({ product, priority = false, className = "" 
     product.imageUrl ||
     "/placeholder.png";
 
+  const toList = (value) =>
+    Array.isArray(value)
+      ? value.filter(Boolean).map((item) => String(item).trim().toUpperCase()).filter(Boolean)
+      : String(value || "")
+          .split(",")
+          .map((item) => item.trim().toUpperCase())
+          .filter(Boolean);
+  const sizes = toList(product.sizes ?? product.size ?? product.availableSizes ?? product.productSizes);
+  const colors = toList(product.colors ?? product.color ?? product.availableColors ?? product.productColors);
+
   return (
     <div
       className={cn(
@@ -91,6 +101,37 @@ export default function ProductCard({ product, priority = false, className = "" 
           </h3>
         </Link>
 
+        {(sizes.length > 0 || colors.length > 0) && (
+          <div className="mt-2 space-y-1.5">
+            {sizes.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-hidden">
+                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-gray">Sizes</span>
+                <div className="flex min-w-0 gap-1 overflow-hidden">
+                  {sizes.slice(0, 4).map((size) => (
+                    <span key={size} className="truncate rounded border border-border/70 bg-neutral-50 px-1.5 py-0.5 text-[10px] text-dark">
+                      {size}
+                    </span>
+                  ))}
+                  {sizes.length > 4 && <span className="text-[10px] text-gray">+{sizes.length - 4}</span>}
+                </div>
+              </div>
+            )}
+            {colors.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-hidden">
+                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-gray">Colors</span>
+                <div className="flex min-w-0 gap-1 overflow-hidden">
+                  {colors.slice(0, 3).map((color) => (
+                    <span key={color} className="truncate rounded border border-border/70 bg-neutral-50 px-1.5 py-0.5 text-[10px] text-dark">
+                      {color}
+                    </span>
+                  ))}
+                  {colors.length > 3 && <span className="text-[10px] text-gray">+{colors.length - 3}</span>}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="mt-auto flex items-end gap-2 pt-4">
           <span className="text-lg font-bold leading-none text-dark">৳{displayPrice}</span>
           {hasDiscount && (
@@ -101,7 +142,23 @@ export default function ProductCard({ product, priority = false, className = "" 
         </div>
 
         <div className="mt-3">
-          {inStock ? (
+          {!inStock ? (
+            <Button
+              disabled
+              className="h-10 w-full rounded-lg bg-neutral-100 text-sm font-semibold text-neutral-400 hover:bg-neutral-100"
+            >
+              Out of Stock
+            </Button>
+          ) : sizes.length > 0 || colors.length > 0 ? (
+            <Button
+              asChild
+              className="h-10 w-full rounded-lg bg-dark text-sm font-semibold text-white hover:bg-brand"
+            >
+              <Link href={`/shop/product/${product.slug || product.id}`}>
+                Select Options
+              </Link>
+            </Button>
+          ) : (
             <AddToCartButton
               productId={product.id}
               stockQuantity={product.stockQuantity}
@@ -113,13 +170,6 @@ export default function ProductCard({ product, priority = false, className = "" 
               }}
               className="h-10 w-full rounded-lg bg-dark text-sm font-semibold text-white hover:bg-brand"
             />
-          ) : (
-            <Button
-              disabled
-              className="h-10 w-full rounded-lg bg-neutral-100 text-sm font-semibold text-neutral-400 hover:bg-neutral-100"
-            >
-              Out of Stock
-            </Button>
           )}
         </div>
       </div>

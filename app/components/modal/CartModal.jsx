@@ -1,40 +1,42 @@
 "use client";
 
+import { Button } from "@/app/components/ui/button";
 import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from "@/components/ui/modal"; // shadcn modal
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/app/components/ui/dialog";
 
-export default function CartModal({ isOpen, onClose, cartItems, onRemove }) {
+export default function CartModal({ isOpen, onClose, cartItems = [], onRemove }) {
   return (
-    <Modal open={isOpen} onOpenChange={onClose}>
-      <ModalContent className="max-w-lg">
-        <ModalHeader>
-          <ModalTitle>Cart Items</ModalTitle>
-        </ModalHeader>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose?.()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Cart Items</DialogTitle>
+        </DialogHeader>
 
-        <ModalBody className="space-y-4">
+        <div className="space-y-4 py-2">
           {cartItems.length === 0 ? (
-            <p className="text-gray-500 text-center">No items in cart</p>
+            <p className="text-center text-gray-500">No items in cart</p>
           ) : (
-            <ul className="space-y-3 max-h-80 overflow-y-auto">
+            <ul className="max-h-80 space-y-3 overflow-y-auto">
               {cartItems.map((item, index) => (
                 <li
-                  key={index}
-                  className="flex justify-between items-center bg-gray-50 p-3 rounded shadow-sm"
+                  key={item.id ?? index}
+                  className="flex items-center justify-between rounded bg-gray-50 p-3"
                 >
                   <div>
                     <p className="font-semibold">{item.name}</p>
-                    <p className="text-sm text-gray-500">{item.phone}</p>
+                    {item.phone && (
+                      <p className="text-sm text-gray-500">{item.phone}</p>
+                    )}
                   </div>
                   <button
-                    className="text-red-500 font-bold"
-                    onClick={() => onRemove(index)}
+                    type="button"
+                    className="font-bold text-red-500"
+                    onClick={() => onRemove?.(index)}
                   >
                     Remove
                   </button>
@@ -42,19 +44,14 @@ export default function CartModal({ isOpen, onClose, cartItems, onRemove }) {
               ))}
             </ul>
           )}
-        </ModalBody>
+        </div>
 
-        <ModalFooter className="flex justify-between gap-2">
+        <DialogFooter className="flex justify-between gap-2">
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
-          {cartItems.length > 0 && (
-            <Button onClick={() => alert("Proceed to Checkout")}>
-              Checkout ({cartItems.length})
-            </Button>
-          )}
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,9 +1,9 @@
 import { Tabs, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
 import { CalendarClock, Monitor, Radio, Trophy } from "lucide-react";
 
-export default function OrgDashEvTab({ eventType, setEventType }) {
+export default function OrgDashEvTab({ value = "", onValueChange }) {
   return (
-    <Tabs value={eventType} onValueChange={setEventType} className="w-auto">
+    <Tabs value={value} onValueChange={onValueChange} className="w-auto">
       <TabsList>
         <TabsTrigger value="">All</TabsTrigger>
         <TabsTrigger value="live" className="gap-1">

@@ -2,7 +2,19 @@ import api from "@/lib/api";
 
 // GET Public Products
 export const getProducts = async (params = {}) => {
-  const { data } = await api.get("/e-commerce/products", { params });
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") return;
+    if (Array.isArray(value)) {
+      value.filter((item) => item !== undefined && item !== null && item !== "").forEach((item) => {
+        searchParams.append(key, String(item));
+      });
+      return;
+    }
+    searchParams.append(key, String(value));
+  });
+  const query = searchParams.toString();
+  const { data } = await api.get(`/e-commerce/products${query ? `?${query}` : ""}`);
   return data;
 };
 

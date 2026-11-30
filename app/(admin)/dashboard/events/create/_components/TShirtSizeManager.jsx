@@ -1,7 +1,7 @@
 "use client"
 import { Label } from "@/app/components/ui/label";
 import { Switch } from "@/app/components/ui/switch";
-import { createTShirtSizes, getTShirtSizesByEvent } from "@/services/admin/admin.tshirtSize.service";
+import { createTshirtSizes, getSizesById } from "@/services/admin/admin.tshirtSize.service";
 import { Shirt } from "lucide-react";
 import { useEffect, useState } from "react";
 import AddEditTShirtSizeModal from "./AddEditTShirtSizeModal";
@@ -46,7 +46,7 @@ export function TShirtSizeManager({ eventId }) {
   // ---------- FETCH SIZES ----------
   const fetchSizes = async () => {
     try {
-      const res = await getTShirtSizesByEvent(eventId);
+      const res = await getSizesById(eventId);
       if (res.status === 200) {
         const grouped = { adult: [], kids: [] };
         res.data.data.forEach((item) => {
@@ -81,7 +81,7 @@ export function TShirtSizeManager({ eventId }) {
           length: Number(size.length),
         },
       ];
-      const res = await createTShirtSizes(payload);
+      const res = await createTshirtSizes(payload);
       if (res.status === 200) {
         fetchSizes();
       }

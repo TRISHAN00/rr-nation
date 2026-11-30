@@ -6,9 +6,8 @@ import PhotoGalleryList from "./PhotoGalleryList";
 const BATCH_SIZE = 12;
 const SKELETON_HEIGHTS = ["h-48", "h-64", "h-80", "h-96", "h-72", "h-56"];
 
-function PhotoSkeleton() {
-  const height =
-    SKELETON_HEIGHTS[Math.floor(Math.random() * SKELETON_HEIGHTS.length)];
+function PhotoSkeleton({ index = 0 }) {
+  const height = SKELETON_HEIGHTS[index % SKELETON_HEIGHTS.length];
 
   return (
     <div className={`mb-4 break-inside-avoid rounded-2xl overflow-hidden ${height} animate-pulse bg-gradient-to-br from-gray-100 via-gray-200 to-gray-100`} />
@@ -94,7 +93,7 @@ export default function PhotoList({ data }) {
           {loadingMore && (
             <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 px-4 md:px-16 mt-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <PhotoSkeleton key={i} />
+                <PhotoSkeleton key={i} index={i} />
               ))}
             </div>
           )}

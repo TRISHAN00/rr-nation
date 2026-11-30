@@ -16,13 +16,25 @@ import {
 } from "@/app/components/ui/dropdown-menu";
 import { Input } from "@/app/components/ui/input";
 import { useAuthContext } from "@/context/AuthContext";
-import { logoutAdmin } from "@/services/admin/admin.auth.service";
+import { logoutUser } from "@/services/auth.service";
 import { Moon, Search, Sun, User } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useDashboardOrganizerEvents } from "../context/OrganizerEventContext";
 
 export function HeaderOrg() {
     const { theme, setTheme } = useTheme();
-    const { isAuthenticated, user } = useAuthContext();
+    const { user } = useAuthContext();
+    const { setSearch } = useDashboardOrganizerEvents();
+    const router = useRouter();
+    const [searchInput, setSearchInput] = useState("");
+
+    const handleSearch = (event) => {
+        if (event.key !== "Enter") return;
+        setSearch(searchInput);
+        router.push("/organizer/events");
+    };
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
@@ -30,7 +42,10 @@ export function HeaderOrg() {
             <div className="relative w-full max-w-md">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                    placeholder="Search events, posts, team..."
+                    value={searchInput}
+                    onChange={(event) => setSearchInput(event.target.value)}
+                    onKeyDown={handleSearch}
+                    placeholder="Search events..."
                     className="pl-10 bg-muted/50 border-0 focus-visible:ring-1 focus-visible:ring-primary"
                 />
             </div>
@@ -88,7 +103,7 @@ export function HeaderOrg() {
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                            onClick={logoutAdmin}
+                            onClick={logoutUser}
                             className="text-destructive"
                         >
                             Log out

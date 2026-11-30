@@ -18,7 +18,7 @@ export default function Overview() {
           Welcome back!
         </h2>
         <p className="text-muted-foreground">
-          Here's an overview of your event registrations.
+          Here&apos;s an overview of your event registrations.
         </p>
       </div>
 

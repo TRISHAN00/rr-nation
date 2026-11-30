@@ -27,29 +27,29 @@ export const metadata = {
   },
   description:
     "RunRise Nation (RRN) is an AIMS-associate running community in Bangladesh dedicated to fitness, endurance, and the spirit of 'Running and Rising Together'. Join our marathons and events.",
-  metadataBase: new URL("https://runrisenation.com"), // Replace with your production URL
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://runrisenation.com",
+  ),
   alternates: {
     canonical: "/",
   },
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/icon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/rr-nation-logo.png" },
+      { url: "/rr-nation-logo.svg" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/favicon-32x32.png",
-    apple: "/apple-touch-icon.png",
+    apple: [{ url: "/rr-nation-logo.png", sizes: "180x180", type: "image/png" }],
   },
   // This ensures the site looks good when shared
   openGraph: {
     title: "RunRise Nation",
     description:
       "Run and Rise Together with Bangladesh's most active fitness community.",
-    url: "https://runrisenation.com",
+    url: "/",
     siteName: "RunRise Nation",
     images: [
       {
-        url: "/og-main.jpg",
+        url: "/static/opengraph-image.jpg",
         width: 1200,
         height: 630,
       },

@@ -65,7 +65,7 @@ export default function RegisterOrganizerContent() {
           <h3 className="text-brand font-semibold text-lg mb-2">Partner with RunRise Nation</h3>
           <p className="text-gray text-sm sm:text-base leading-relaxed mb-6">
             Join RunRise Nation as an official event organizer and bring your running events to a larger
-            audience. Whether you're managing marathons, community runs, or fitness campaigns — we help you
+            audience. Whether you&apos;re managing marathons, community runs, or fitness campaigns — we help you
             grow, manage, and scale your events professionally.
           </p>
 

@@ -11,13 +11,25 @@ import OrganizerTicketDeleteDialog from "./OrganizerTicketDeleteDialog";
 export default function OrganizerTicketTableBody({ tickets, loading, onRefresh, eventId }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [selectedTicket, setSelectedTicket] = useState(null);
+
+  const handleEdit = (ticket) => {
+    setSelectedTicket(ticket);
+    setEditOpen(true);
+  };
+
+  const handleDeleteClick = (ticket) => {
+    setSelectedTicket(ticket);
+    setDeleteOpen(true);
+  };
 
   if (loading) {
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">Loading tickets...</TableCell>
+          <TableCell colSpan={8} className="h-24 text-center">
+            Loading tickets...
+          </TableCell>
         </TableRow>
       </TableBody>
     );
@@ -27,7 +39,9 @@ export default function OrganizerTicketTableBody({ tickets, loading, onRefresh, 
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">No tickets yet.</TableCell>
+          <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
+            No tickets yet.
+          </TableCell>
         </TableRow>
       </TableBody>
     );
@@ -36,7 +50,10 @@ export default function OrganizerTicketTableBody({ tickets, loading, onRefresh, 
   return (
     <>
       <TableBody>
-        {tickets.map((ticket, index) => (
+        {tickets?.map((ticket, index) => {
+          const isActive =
+            ticket.isActive ?? String(ticket.status || "").toLowerCase() === "active";
+          return (
           <TableRow key={ticket.id}>
             <TableCell className="font-medium">{index + 1}</TableCell>
             <TableCell>{ticket.name}</TableCell>
@@ -45,35 +62,40 @@ export default function OrganizerTicketTableBody({ tickets, loading, onRefresh, 
             <TableCell>{ticket.availableSlots}</TableCell>
             <TableCell>{ticket.usedSlots ?? 0}</TableCell>
             <TableCell>
-              <Badge variant={ticket.status === "active" ? "default" : "secondary"}>
-                {ticket.status || "inactive"}
-              </Badge>
+              <div className="flex gap-2">
+                <Badge variant={isActive ? "default" : "secondary"}>
+                  {isActive ? "Active" : "Inactive"}
+                </Badge>
+                {ticket.isArchived && <Badge variant="destructive">Archived</Badge>}
+              </div>
             </TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-2">
-                <Button variant="outline" size="icon" onClick={() => { setSelected(ticket); setEditOpen(true); }}>
+                <Button variant="outline" size="icon" onClick={() => handleEdit(ticket)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button variant="destructive" size="icon" onClick={() => { setSelected(ticket); setDeleteOpen(true); }}>
+                <Button variant="destructive" size="icon" onClick={() => handleDeleteClick(ticket)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </TableCell>
           </TableRow>
-        ))}
+          );
+        })}
       </TableBody>
 
       <OrganizerTicketModal
         open={editOpen}
         setOpen={setEditOpen}
-        eventId={eventId}
-        ticket={selected}
+        ticket={selectedTicket}
         onRefresh={onRefresh}
+        eventId={eventId}
       />
+
       <OrganizerTicketDeleteDialog
         open={deleteOpen}
         setOpen={setDeleteOpen}
-        ticket={selected}
+        ticket={selectedTicket}
         onSuccess={onRefresh}
       />
     </>
