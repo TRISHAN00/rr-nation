@@ -28,7 +28,14 @@ export async function getSettingApi() {
     { cache: "no-store" }
   );
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    let message = `HTTP error! status: ${response.status}`;
+    try {
+      const body = await response.json();
+      message = body?.error || body?.message || message;
+    } catch {
+      // Keep the status-based message when the error body is not JSON.
+    }
+    throw new Error(message);
   }
   return response.json();
 }

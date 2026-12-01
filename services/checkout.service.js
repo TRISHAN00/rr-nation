@@ -26,6 +26,14 @@ export const getShippingAddresses = async () => {
   return data;
 };
 
+export const extractShippingAddresses = (res) => {
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.shippingAddresses)) return res.data.shippingAddresses;
+  if (Array.isArray(res?.data?.addresses)) return res.data.addresses;
+  if (Array.isArray(res?.data?.items)) return res.data.items;
+  return [];
+};
+
 export const createShippingAddress = async (payload) => {
   const { data } = await api.post("/e-commerce/checkout/shipping-addresses", payload);
   return data;
@@ -50,6 +58,13 @@ export const setDefaultShippingAddress = async (id) => {
 export const getShippingMethods = async () => {
   const { data } = await api.get("/e-commerce/checkout/shipping-methods");
   return data;
+};
+
+export const extractShippingMethods = (res) => {
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.shippingMethods)) return res.data.shippingMethods;
+  if (Array.isArray(res?.data?.items)) return res.data.items;
+  return [];
 };
 
 export const getCheckoutSummary = async (addressId, shippingMethodId) => {

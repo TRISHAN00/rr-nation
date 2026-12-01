@@ -232,6 +232,7 @@ export function CartProvider({ children }) {
           ? {
               productPrice: shopTotalGuest,
               productDiscountPrice: 0,
+              coupon: null,
               couponDiscount: 0,
               deliveryFee: 0,
               totalPrice: shopTotalGuest,
@@ -263,6 +264,7 @@ export function CartProvider({ children }) {
         const normalizedShopSummary = shopSummaryData
           ? {
               ...shopSummaryData,
+              coupon: shopResData?.coupon ?? null,
               productPrice: toNumber(shopSummaryData.productPrice, effectiveSubtotal),
               productDiscountPrice: toNumber(shopSummaryData.productDiscountPrice, 0),
               couponDiscount: toNumber(shopSummaryData.couponDiscount, 0),
@@ -282,6 +284,7 @@ export function CartProvider({ children }) {
             ? {
                 productPrice: effectiveSubtotal,
                 productDiscountPrice: 0,
+                coupon: null,
                 couponDiscount: 0,
                 deliveryFee: 0,
                 totalPrice: effectiveSubtotal,
@@ -529,8 +532,11 @@ export function CartProvider({ children }) {
   };
 
   const removeShopCouponAction = async () => {
-    await removeShopCoupon();
+    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+    if (!token) throw new Error("Sign in to remove a coupon");
+    const res = await removeShopCoupon();
     await fetchCart();
+    return res;
   };
 
   // ── Event Coupon ──

@@ -14,7 +14,6 @@ export default function CMSGlobalProvider({ children }) {
         try {
             setLoading(true);
             const res = await getSettingApi();
-            console.log(res)
             setCMSGlobal(res?.data);
         } catch (err) {
             console.error("Failed to load cms global data", err);

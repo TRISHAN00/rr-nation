@@ -4,11 +4,14 @@ import InnerBanner from "@/app/components/common/InnerBanner";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import {
+  getStaticCities,
+  getStaticDistricts,
+  getStaticDivisions,
+  resolveStaticAddressIds,
+} from "@/data/bangladeshLocations";
+import {
   createShippingAddress,
   deleteShippingAddress,
-  getCheckoutCities,
-  getCheckoutDistricts,
-  getCheckoutDivisions,
   getCheckoutSummary,
   getShippingAddresses,
   getShippingMethods,
@@ -50,6 +53,7 @@ export default function ShopCheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
+  const [couponRemoving, setCouponRemoving] = useState(false);
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
@@ -58,7 +62,7 @@ export default function ShopCheckoutPage() {
   const [form, setForm] = useState(emptyAddressForm);
   const [savingAddress, setSavingAddress] = useState(false);
 
-  const [divisions, setDivisions] = useState([]);
+  const [divisions] = useState(() => getStaticDivisions());
   const [districts, setDistricts] = useState([]);
   const [cities, setCities] = useState([]);
 
@@ -97,35 +101,16 @@ export default function ShopCheckoutPage() {
           );
         })
         .catch((err) => console.error("Failed to load shipping methods:", err)),
-      getCheckoutDivisions()
-        .then((res) => setDivisions(asList(res, "divisions")))
-        .catch((err) => console.error("Failed to load divisions:", err)),
     ]).catch(() => {});
   }, [isAuthenticated, loadAddresses]);
 
   useEffect(() => {
-    if (!form.divisionId) {
-      setDistricts([]);
-      setCities([]);
-      return;
-    }
-    let active = true;
-    getCheckoutDistricts(form.divisionId)
-      .then((res) => active && setDistricts(asList(res, "districts")))
-      .catch((err) => console.error("Failed to load districts:", err));
-    return () => { active = false; };
+    setDistricts(form.divisionId ? getStaticDistricts(form.divisionId) : []);
+    setCities([]);
   }, [form.divisionId]);
 
   useEffect(() => {
-    if (!form.districtId) {
-      setCities([]);
-      return;
-    }
-    let active = true;
-    getCheckoutCities(form.districtId)
-      .then((res) => active && setCities(asList(res, "cities")))
-      .catch((err) => console.error("Failed to load cities:", err));
-    return () => { active = false; };
+    setCities(form.districtId ? getStaticCities(form.districtId) : []);
   }, [form.districtId]);
 
   useEffect(() => {
@@ -145,14 +130,13 @@ export default function ShopCheckoutPage() {
   };
 
   const openEditAddress = (address) => {
+    const ids = resolveStaticAddressIds(address);
     setEditingAddressId(address.id);
     setForm({
       fullName: address.fullName || "",
       phone: address.phone || "",
       email: address.email || "",
-      divisionId: address.division?.id ? String(address.division.id) : "",
-      districtId: address.district?.id ? String(address.district.id) : "",
-      cityId: address.city?.id ? String(address.city.id) : "",
+      ...ids,
       streetAddress: address.streetAddress || "",
     });
     setShowAddressForm(true);
@@ -223,6 +207,20 @@ export default function ShopCheckoutPage() {
     finally { setCouponLoading(false); }
   };
 
+  const handleRemoveCoupon = async () => {
+    if (!isAuthenticated) return toast.error("Sign in to remove a coupon");
+    setCouponRemoving(true);
+    try {
+      await removeShopCoupon();
+      setCouponCode("");
+      toast.success("Coupon removed");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to remove coupon");
+    } finally {
+      setCouponRemoving(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (!isAuthenticated) { localStorage.setItem("postLoginRedirect", "/shop/checkout"); return router.push("/accounts/login?redirectTo=%2Fshop%2Fcheckout"); }
     if (!hasItems) return toast.error("Your cart is empty");
@@ -284,6 +282,10 @@ export default function ShopCheckoutPage() {
     shippingDiscount,
     totalPrice: displayTotal,
   };
+  const appliedShopCouponCode =
+    shopSummary?.coupon?.code ||
+    shopSummary?.coupon?.couponCode ||
+    (typeof shopSummary?.coupon === "string" ? shopSummary.coupon : "");
 
   const inputClass =
     "w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a19a]/30 focus:border-[#00a19a]";
@@ -415,7 +417,7 @@ export default function ShopCheckoutPage() {
                           </select>
                         </div>
                         <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">City *</label>
+                          <label className="text-sm font-medium text-gray-700 mb-1 block">City / Upazila *</label>
                           <select
                             name="cityId"
                             value={form.cityId}
@@ -572,10 +574,20 @@ export default function ShopCheckoutPage() {
                   </p>
                 ) : shopSummary?.coupon ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                    <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><Tag size={14} /> Applied</span>
+                    <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
+                      <Tag size={14} /> Applied{appliedShopCouponCode ? `: ${appliedShopCouponCode}` : ""}
+                    </span>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-green-700">- ৳{Number(totals.couponDiscount || shopCouponDiscount).toLocaleString()}</span>
-                      <button onClick={removeShopCoupon} className="text-xs text-red-500 hover:text-red-600 font-bold">Remove</button>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        disabled={couponRemoving}
+                        className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600 font-bold disabled:opacity-50"
+                      >
+                        {couponRemoving && <Loader2 size={12} className="animate-spin" />}
+                        Remove
+                      </button>
                     </div>
                   </div>
                 ) : (

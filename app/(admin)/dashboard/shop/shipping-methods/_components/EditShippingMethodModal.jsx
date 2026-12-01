@@ -31,8 +31,8 @@ export default function EditShippingMethodModal({ open, setOpen, method, onRefre
         name: method.name || "",
         code: method.code || "",
         description: method.description || "",
-        baseFee: method.baseFee || "",
-        discountAmount: method.discountAmount || "",
+        baseFee: method.shippingCharge ?? method.baseFee ?? "",
+        discountAmount: method.discount ?? method.discountAmount ?? "",
         estimatedDeliveryDays: method.estimatedDeliveryDays || "",
         estimatedDeliveryTime: method.estimatedDeliveryTime || "",
         sortOrder: method.sortOrder || "",
@@ -91,7 +91,7 @@ export default function EditShippingMethodModal({ open, setOpen, method, onRefre
           </div>
           <div className="grid md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label>Base Fee (৳)</Label>
+              <Label>Shipping Charge (৳)</Label>
               <Input type="number" value={form.baseFee} onChange={(e) => handleChange("baseFee", e.target.value)} />
             </div>
             <div className="space-y-1.5">

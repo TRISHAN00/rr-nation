@@ -20,6 +20,7 @@ import {
 import { Switch } from "@/app/components/ui/switch";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import ConfirmRemoveDialog from "@/app/(dashboard)/organizer/_components/ConfirmRemoveDialog";
 import {
   createOrganizerEventCoupon,
   toggleOrganizerEventCouponActiveInactive,
@@ -39,6 +40,7 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
   const isEdit = !!coupon?.id;
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([emptyCoupon(eventId)]);
+  const [removeIndex, setRemoveIndex] = useState(null);
 
   const resetForm = () => setRows([emptyCoupon(eventId)]);
 
@@ -64,7 +66,13 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, [key]: value } : r)));
   };
   const addRow = () => setRows((prev) => [...prev, emptyCoupon(eventId)]);
-  const removeRow = (index) => setRows((prev) => prev.filter((_, i) => i !== index));
+
+  const confirmRemoveRow = () => {
+    if (removeIndex !== null) {
+      setRows((prev) => prev.filter((_, i) => i !== removeIndex));
+    }
+    setRemoveIndex(null);
+  };
 
   const handleSubmit = async () => {
     const invalid = rows.some((r) => !String(r.code || "").trim() || r.value === "" || r.usageLimit === "");
@@ -114,8 +122,9 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
   };
 
   return (
-    <Dialog
-      open={open}
+    <>
+      <Dialog
+        open={open}
       onOpenChange={(val) => {
         setOpen(val);
         if (!val) resetForm();
@@ -169,7 +178,7 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
               </Field>
 
               {!isEdit ? (
-                <Button variant="ghost" size="icon" onClick={() => removeRow(index)} disabled={rows.length === 1}>
+                <Button variant="ghost" size="icon" onClick={() => setRemoveIndex(index)} disabled={rows.length === 1}>
                   <Trash2 className="h-4 w-4 text-red-500" />
                 </Button>
               ) : (
@@ -195,8 +204,18 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmRemoveDialog
+        open={removeIndex !== null}
+        onOpenChange={(nextOpen) => !nextOpen && setRemoveIndex(null)}
+        title="Remove coupon?"
+        description="Are you sure you want to remove this coupon from the list?"
+        confirmLabel="Remove Coupon"
+        onConfirm={confirmRemoveRow}
+      />
+    </>
   );
 }
 

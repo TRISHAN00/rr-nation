@@ -20,6 +20,7 @@ import {
 } from "@/app/components/ui/select";
 import { Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import ConfirmRemoveDialog from "@/app/(dashboard)/organizer/_components/ConfirmRemoveDialog";
 import {
   createOrganizerRegistrationFields,
   updateOrganizerRegistrationFields,
@@ -43,6 +44,7 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
   const isEdit = !!field?.id;
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([emptyField(eventId)]);
+  const [pendingRemove, setPendingRemove] = useState(null);
   const originalRef = useRef(null);
 
   const resetForm = () => setRows([emptyField(eventId, 0)]);
@@ -80,7 +82,6 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
   };
 
   const addRow = () => setRows((prev) => [...prev, emptyField(eventId, prev.length)]);
-  const removeRow = (index) => setRows((prev) => prev.filter((_, i) => i !== index));
 
   const addOption = (rowIndex) => {
     setRows((prev) =>
@@ -107,12 +108,25 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
     );
   };
 
-  const removeOption = (rowIndex, optionIndex) => {
-    setRows((prev) =>
-      prev.map((r, i) =>
-        i === rowIndex ? { ...r, options: (r.options || []).filter((_, oi) => oi !== optionIndex) } : r,
-      ),
-    );
+  const confirmRemove = () => {
+    if (!pendingRemove) return;
+
+    if (pendingRemove.type === "option") {
+      setRows((prev) =>
+        prev.map((r, i) =>
+          i === pendingRemove.rowIndex
+            ? {
+                ...r,
+                options: (r.options || []).filter((_, oi) => oi !== pendingRemove.optionIndex),
+              }
+            : r,
+        ),
+      );
+    } else {
+      setRows((prev) => prev.filter((_, i) => i !== pendingRemove.rowIndex));
+    }
+
+    setPendingRemove(null);
   };
 
   const handleSubmit = async () => {
@@ -182,8 +196,9 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
   };
 
   return (
-    <Dialog
-      open={open}
+    <>
+      <Dialog
+        open={open}
       onOpenChange={(val) => {
         setOpen(val);
         if (!val) resetForm();
@@ -249,7 +264,17 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
                           value={opt.value}
                           onChange={(e) => updateOption(index, optIndex, "value", e.target.value)}
                         />
-                        <Button variant="ghost" size="icon" onClick={() => removeOption(index, optIndex)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() =>
+                            setPendingRemove({
+                              type: "option",
+                              rowIndex: index,
+                              optionIndex: optIndex,
+                            })
+                          }
+                        >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
@@ -270,7 +295,13 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
                   </label>
                 </div>
                 {!isEdit && (
-                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600" onClick={() => removeRow(index)} disabled={rows.length === 1}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-500 hover:text-red-600"
+                    onClick={() => setPendingRemove({ type: "field", rowIndex: index })}
+                    disabled={rows.length === 1}
+                  >
                     <Trash2 className="h-4 w-4 mr-2" /> Remove Field
                   </Button>
                 )}
@@ -292,8 +323,26 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmRemoveDialog
+        open={!!pendingRemove}
+        onOpenChange={(nextOpen) => !nextOpen && setPendingRemove(null)}
+        title={
+          pendingRemove?.type === "option" ? "Remove option?" : "Remove field?"
+        }
+        description={
+          pendingRemove?.type === "option"
+            ? "Are you sure you want to remove this option from the field?"
+            : "Are you sure you want to remove this field from the list?"
+        }
+        confirmLabel={
+          pendingRemove?.type === "option" ? "Remove Option" : "Remove Field"
+        }
+        onConfirm={confirmRemove}
+      />
+    </>
   );
 }
 

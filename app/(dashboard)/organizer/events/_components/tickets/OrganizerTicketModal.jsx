@@ -19,6 +19,7 @@ import {
 } from "@/app/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import ConfirmRemoveDialog from "@/app/(dashboard)/organizer/_components/ConfirmRemoveDialog";
 import { createOrganizerTicket, updateOrganizerTicket } from "../../../services/organizer.ticket.service";
 
 const emptyTicket = (eventId) => ({
@@ -34,6 +35,7 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   const isEdit = !!ticket?.id;
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState([emptyTicket(eventId)]);
+  const [removeIndex, setRemoveIndex] = useState(null);
 
   const resetForm = () => setRows([emptyTicket(eventId)]);
 
@@ -60,7 +62,13 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   };
 
   const addRow = () => setRows((prev) => [...prev, emptyTicket(eventId)]);
-  const removeRow = (index) => setRows((prev) => prev.filter((_, i) => i !== index));
+
+  const confirmRemoveRow = () => {
+    if (removeIndex !== null) {
+      setRows((prev) => prev.filter((_, i) => i !== removeIndex));
+    }
+    setRemoveIndex(null);
+  };
 
   const handleSubmit = async () => {
     const invalid = rows.some(
@@ -108,8 +116,9 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
   };
 
   return (
-    <Dialog
-      open={open}
+    <>
+      <Dialog
+        open={open}
       onOpenChange={(val) => {
         setOpen(val);
         if (!val) resetForm();
@@ -181,7 +190,7 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => removeRow(index)}
+                  onClick={() => setRemoveIndex(index)}
                   disabled={rows.length === 1}
                   className="mb-0.5"
                 >
@@ -210,7 +219,17 @@ export default function OrganizerTicketModal({ open, setOpen, eventId, ticket, o
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmRemoveDialog
+        open={removeIndex !== null}
+        onOpenChange={(nextOpen) => !nextOpen && setRemoveIndex(null)}
+        title="Remove ticket?"
+        description="Are you sure you want to remove this ticket from the list?"
+        confirmLabel="Remove Ticket"
+        onConfirm={confirmRemoveRow}
+      />
+    </>
   );
 }

@@ -182,7 +182,7 @@ export default function AdminOrderDetailPage() {
                   </p>
                 )}
                 <p className="text-muted-foreground">
-                  Charge: ৳ {money(method.baseFee || order.shippingCharge)}
+                  Charge: ৳ {money(method.shippingCharge ?? method.shippingTotal ?? method.baseFee ?? order.shippingCharge)}
                 </p>
               </CardContent>
             </Card>

@@ -7,15 +7,16 @@ const getBaseUrl = () => {
   try {
     const url = new URL(BASE_URL);
     if (!["http:", "https:"].includes(url.protocol)) return null;
-    return url.origin;
+    const basePath = url.pathname.replace(/\/+$/, "");
+    return `${url.origin}${basePath}`;
   } catch {
     return null;
   }
 };
 
 export async function GET(request, { params }) {
-  const origin = getBaseUrl();
-  if (!origin) {
+  const baseUrl = getBaseUrl();
+  if (!baseUrl) {
     return NextResponse.json(
       { error: "CMS base URL is not configured" },
       { status: 500 },
@@ -50,7 +51,7 @@ export async function GET(request, { params }) {
 
   const { searchParams } = new URL(request.url);
   const query = searchParams.toString();
-  const url = `${origin}/api/${segments.join("/")}${query ? `?${query}` : ""}`;
+  const url = `${baseUrl}/api/${segments.join("/")}${query ? `?${query}` : ""}`;
 
   try {
     const response = await fetch(url, { cache: "no-store" });

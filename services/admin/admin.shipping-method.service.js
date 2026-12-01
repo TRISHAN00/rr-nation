@@ -1,8 +1,9 @@
 import api from "@/lib/api";
 
-// GET All Shipping Methods
-export const getShippingMethods = async () => {
-  const { data } = await api.get("/e-commerce/checkout/admin/shipping-methods");
+export const getAdminShippingMethods = async (params = {}) => {
+  const { data } = await api.get("/e-commerce/checkout/admin/shipping-methods", {
+    params,
+  });
   return data;
 };
 

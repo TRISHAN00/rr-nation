@@ -4,18 +4,22 @@ import { StatCard } from "@/app/(admin)/dashboard/_components/StatCard";
 import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   ArrowUpRight,
   Calendar,
+  ClipboardList,
   Clock,
-  Trophy,
+  CreditCard,
+  Loader2,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import HeaderPageOrg from "../_components/HeaderPageOrg";
 import { useDashboardOrganizerEvents } from "../context/OrganizerEventContext";
-import { getOrganizerOrders } from "../services/organizer.order.service";
+import { getOrganizerDashboardOverview } from "../services/organizer.dashboard.service";
 
 const formatEventDate = (value) => {
   if (!value) return "Date to be announced";
@@ -24,29 +28,61 @@ const formatEventDate = (value) => {
 };
 
 export default function OrganizerDashboard() {
-  const { events = [], totalItems, loading } = useDashboardOrganizerEvents();
-  const [registrationCount, setRegistrationCount] = useState(0);
+  const { events = [], loading: eventsLoading } = useDashboardOrganizerEvents();
+  const [overview, setOverview] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    getOrganizerOrders(1, 1)
-      .then((res) => {
-        if (active) setRegistrationCount(Number(res?.data?.count) || 0);
-      })
-      .catch(() => {
-        if (active) setRegistrationCount(0);
-      });
+    const load = async () => {
+      try {
+        setOverviewLoading(true);
+        const res = await getOrganizerDashboardOverview();
+        if (active) setOverview(res?.data || null);
+      } catch (error) {
+        if (!active) return;
+        console.error("Failed to load organizer overview", error);
+        toast.error(
+          error?.response?.data?.message ||
+            error?.response?.data?.error ||
+            "Failed to load dashboard overview",
+        );
+      } finally {
+        if (active) setOverviewLoading(false);
+      }
+    };
+    load();
     return () => {
       active = false;
     };
   }, []);
 
-  const upcomingCount = events.filter(
-    (event) => String(event.eventStage || "").toLowerCase() === "upcoming",
-  ).length;
-  const completedCount = events.filter((event) =>
-    ["completed", "successful"].includes(String(event.eventStage || "").toLowerCase()),
-  ).length;
+  const stats = [
+    {
+      title: "Total Active Events",
+      value: Number(overview?.totalActiveEvents || 0).toLocaleString(),
+      change: "Currently active events",
+      icon: <Calendar className="h-5 w-5" />,
+    },
+    {
+      title: "Total Orders",
+      value: Number(overview?.totalOrders || 0).toLocaleString(),
+      change: "All organizer orders",
+      icon: <ClipboardList className="h-5 w-5" />,
+    },
+    {
+      title: "Total Registrations",
+      value: Number(overview?.totalRegistrations || 0).toLocaleString(),
+      change: "All event registrations",
+      icon: <Users className="h-5 w-5" />,
+    },
+    {
+      title: "Total Revenue",
+      value: formatCurrency(overview?.totalRevenue),
+      change: "Gross organizer revenue",
+      icon: <CreditCard className="h-5 w-5" />,
+    },
+  ];
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -55,36 +91,24 @@ export default function OrganizerDashboard() {
         desc="Manage your events, participants, registrations, and event activities."
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Total Events"
-          value={loading ? "…" : String(totalItems || events.length)}
-          change="Across your events"
-          changeType="neutral"
-          icon={<Calendar className="h-5 w-5" />}
-        />
-        <StatCard
-          title="Upcoming Events"
-          value={loading ? "…" : String(upcomingCount)}
-          change="On the current page"
-          changeType="positive"
-          icon={<Clock className="h-5 w-5" />}
-        />
-        <StatCard
-          title="Completed Events"
-          value={loading ? "…" : String(completedCount)}
-          change="On the current page"
-          changeType="neutral"
-          icon={<Trophy className="h-5 w-5" />}
-        />
-        <StatCard
-          title="Registrations"
-          value={String(registrationCount)}
-          change="All order history"
-          changeType="positive"
-          icon={<Users className="h-5 w-5" />}
-        />
-      </div>
+      {overviewLoading ? (
+        <div className="py-16 flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {stats.map((item) => (
+            <StatCard
+              key={item.title}
+              title={item.title}
+              value={item.value}
+              change={item.change}
+              changeType="neutral"
+              icon={item.icon}
+            />
+          ))}
+        </div>
+      )}
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
@@ -100,7 +124,11 @@ export default function OrganizerDashboard() {
           </Button>
         </CardHeader>
         <CardContent>
-          {events.length === 0 ? (
+          {eventsLoading ? (
+            <div className="py-8 flex justify-center">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : events.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No events yet. Create your first event to get started.
             </p>

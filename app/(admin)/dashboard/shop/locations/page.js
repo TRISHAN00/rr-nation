@@ -10,14 +10,16 @@ export default function ShopLocationsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Checkout Locations</h1>
-        <p className="text-sm text-muted-foreground">Manage divisions, districts and cities for checkout</p>
+        <p className="text-sm text-muted-foreground">
+          Static Bangladesh data: 8 divisions, 64 districts and 495 cities/upazilas for checkout
+        </p>
       </div>
 
       <Tabs defaultValue="divisions">
         <TabsList>
           <TabsTrigger value="divisions">Divisions</TabsTrigger>
           <TabsTrigger value="districts">Districts</TabsTrigger>
-          <TabsTrigger value="cities">Cities</TabsTrigger>
+          <TabsTrigger value="cities">Cities / Upazilas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="divisions">

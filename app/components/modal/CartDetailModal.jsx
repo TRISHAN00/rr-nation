@@ -36,6 +36,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
   const [eventCouponLoading, setEventCouponLoading] = useState(false);
   const [shopCouponCode, setShopCouponCode] = useState("");
   const [shopCouponLoading, setShopCouponLoading] = useState(false);
+  const [shopCouponRemoving, setShopCouponRemoving] = useState(false);
 
   // Auto-select tab if only one type exists
   useEffect(() => {
@@ -85,6 +86,25 @@ export default function CartDetailModal({ open, onClose, cartData }) {
     catch (err) { toast.error(err?.response?.data?.message || "Invalid coupon"); }
     finally { setShopCouponLoading(false); }
   };
+
+  const handleRemoveShopCoupon = async () => {
+    if (!isAuthenticated) return toast.error("Sign in to remove a coupon");
+    setShopCouponRemoving(true);
+    try {
+      await removeShopCoupon();
+      setShopCouponCode("");
+      toast.success("Coupon removed");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to remove coupon");
+    } finally {
+      setShopCouponRemoving(false);
+    }
+  };
+
+  const appliedShopCouponCode =
+    shopSummary?.coupon?.code ||
+    shopSummary?.coupon?.couponCode ||
+    (typeof shopSummary?.coupon === "string" ? shopSummary.coupon : "");
 
   const activeItems = activeTab === "events" ? eventItems : shopItems;
   const activeSubtotal = activeTab === "events" ? eventSubtotal : shopSubtotal;
@@ -217,10 +237,20 @@ export default function CartDetailModal({ open, onClose, cartData }) {
                   </p>
                 ) : shopSummary?.coupon ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                    <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><Tag size={14} /> Applied</span>
+                    <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
+                      <Tag size={14} /> Applied{appliedShopCouponCode ? `: ${appliedShopCouponCode}` : ""}
+                    </span>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-bold text-green-700">- ৳{shopCouponDiscount.toLocaleString()}</span>
-                      <button onClick={removeShopCoupon} className="text-xs text-red-500 hover:text-red-600 font-bold">Remove</button>
+                      <button
+                        type="button"
+                        onClick={handleRemoveShopCoupon}
+                        disabled={shopCouponRemoving}
+                        className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600 font-bold disabled:opacity-50"
+                      >
+                        {shopCouponRemoving && <Loader2 size={12} className="animate-spin" />}
+                        Remove
+                      </button>
                     </div>
                   </div>
                 ) : (

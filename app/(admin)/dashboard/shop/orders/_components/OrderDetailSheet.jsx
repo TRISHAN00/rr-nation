@@ -202,7 +202,7 @@ export default function OrderDetailSheet({ isOpen, onOpenChange, orderNumber, on
                     </p>
                   )}
                   <p className="text-muted-foreground">
-                    Charge: ৳ {money(method.baseFee || order.shippingCharge)}
+                    Charge: ৳ {money(method.shippingCharge ?? method.shippingTotal ?? method.baseFee ?? order.shippingCharge)}
                   </p>
                 </InfoCard>
 

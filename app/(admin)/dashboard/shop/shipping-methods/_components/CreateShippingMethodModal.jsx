@@ -87,7 +87,7 @@ export default function CreateShippingMethodModal({ open, setOpen, onRefresh }) 
           </div>
           <div className="grid md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label>Base Fee (৳) *</Label>
+              <Label>Shipping Charge (৳) *</Label>
               <Input type="number" placeholder="60" value={form.baseFee} onChange={(e) => handleChange("baseFee", e.target.value)} />
             </div>
             <div className="space-y-1.5">

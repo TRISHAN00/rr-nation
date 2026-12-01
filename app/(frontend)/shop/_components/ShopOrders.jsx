@@ -14,14 +14,24 @@ const formatStatus = (value) =>
     .toLowerCase()
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
+const isPaymentSuccess = (order) => {
+  const paymentStatus = String(order?.paymentStatus || "").toUpperCase();
+  return paymentStatus === "PAID" || paymentStatus === "SUCCESS";
+};
+
 const canCancelOrder = (order) => {
   const status = String(order?.orderStatus || "").toUpperCase();
+  if (isPaymentSuccess(order)) return false;
   return status !== "CANCELLED" && status !== "COMPLETED" && status !== "DELIVERED";
 };
 
 const StatusBadge = ({ label, value }) => {
   const status = String(value || "").toUpperCase();
-  const isSuccess = status === "PAID" || status === "COMPLETED" || status === "DELIVERED";
+  const isSuccess =
+    status === "PAID" ||
+    status === "SUCCESS" ||
+    status === "COMPLETED" ||
+    status === "DELIVERED";
   const isProblem = ["CANCELLED", "FAILED", "REFUNDED"].includes(status);
   const tone = isSuccess
     ? "bg-green-100 text-green-700"

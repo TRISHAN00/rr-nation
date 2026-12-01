@@ -18,7 +18,11 @@ const formatStatus = (value) =>
 
 const StatusBadge = ({ label, value }) => {
   const status = String(value || "").toUpperCase();
-  const isSuccess = status === "PAID" || status === "COMPLETED" || status === "DELIVERED";
+  const isSuccess =
+    status === "PAID" ||
+    status === "SUCCESS" ||
+    status === "COMPLETED" ||
+    status === "DELIVERED";
   const isProblem = ["CANCELLED", "FAILED", "REFUNDED"].includes(status);
   const tone = isSuccess
     ? "bg-green-100 text-green-700"
@@ -119,9 +123,13 @@ export default function ShopOrderDetailPage() {
   ].filter(Boolean);
   const status = String(order?.orderStatus || "").toUpperCase();
   const paymentStatus = String(order?.paymentStatus || "").toUpperCase();
+  const paymentSuccess = paymentStatus === "PAID" || paymentStatus === "SUCCESS";
   const canCancel =
-    status !== "CANCELLED" && status !== "COMPLETED" && status !== "DELIVERED";
-  const canPay = paymentStatus !== "PAID" && status !== "CANCELLED";
+    !paymentSuccess &&
+    status !== "CANCELLED" &&
+    status !== "COMPLETED" &&
+    status !== "DELIVERED";
+  const canPay = !paymentSuccess && status !== "CANCELLED";
 
   return (
     <>

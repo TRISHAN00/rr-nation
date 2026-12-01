@@ -5,14 +5,18 @@ import { Button } from "@/app/components/ui/button";
 import { TableBody, TableCell, TableRow } from "@/app/components/ui/table";
 import { Pencil, Trash2 } from "lucide-react";
 
+const money = (value) => `৳${Number(value || 0).toFixed(2)}`;
+
 export default function ShippingMethodTableBody({ loading, methods, onEdit, onDelete }) {
   if (loading) {
     return (
       <TableBody>
         {Array.from({ length: 4 }).map((_, i) => (
           <TableRow key={i}>
-            {Array.from({ length: 8 }).map((_, j) => (
-              <TableCell key={j}><div className="h-4 bg-muted/50 rounded animate-pulse" /></TableCell>
+            {Array.from({ length: 9 }).map((_, j) => (
+              <TableCell key={j}>
+                <div className="h-4 bg-muted/50 rounded animate-pulse" />
+              </TableCell>
             ))}
           </TableRow>
         ))}
@@ -22,14 +26,27 @@ export default function ShippingMethodTableBody({ loading, methods, onEdit, onDe
 
   return (
     <TableBody>
-      {methods?.map((item) => (
+      {(methods || []).map((item) => (
         <TableRow key={item.id}>
-          <TableCell className="font-semibold">{item.name}</TableCell>
+          <TableCell>
+            <div className="font-semibold">{item.name}</div>
+            {item.description && (
+              <div className="text-xs text-muted-foreground">{item.description}</div>
+            )}
+          </TableCell>
           <TableCell className="font-mono text-sm">{item.code}</TableCell>
-          <TableCell>৳{Number(item.baseFee).toFixed(2)}</TableCell>
-          <TableCell>৳{Number(item.discountAmount).toFixed(2)}</TableCell>
-          <TableCell>{item.estimatedDeliveryDays} days</TableCell>
-          <TableCell>{item.sortOrder}</TableCell>
+          <TableCell>{money(item.shippingCharge ?? item.baseFee)}</TableCell>
+          <TableCell>{money(item.discount ?? item.discountAmount)}</TableCell>
+          <TableCell>{money(item.shippingTotal)}</TableCell>
+          <TableCell>
+            <div>{item.estimatedDeliveryDays || 0} days</div>
+            {item.estimatedDeliveryTime && (
+              <div className="text-xs text-muted-foreground">
+                {item.estimatedDeliveryTime}
+              </div>
+            )}
+          </TableCell>
+          <TableCell>{item.sortOrder ?? 0}</TableCell>
           <TableCell>
             <Badge variant={item.isActive ? "default" : "secondary"}>
               {item.isActive ? "Active" : "Inactive"}

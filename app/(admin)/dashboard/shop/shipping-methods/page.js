@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Table } from "@/app/components/ui/table";
-import { getShippingMethods } from "@/services/admin/admin.shipping-method.service";
+import { getAdminShippingMethods } from "@/services/admin/admin.shipping-method.service";
 import { Plus } from "lucide-react";
 import ShippingMethodTableHeader from "./_components/ShippingMethodTableHeader";
 import ShippingMethodTableBody from "./_components/ShippingMethodTableBody";
@@ -24,8 +24,9 @@ export default function ShippingMethodsPage() {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await getShippingMethods();
-      setMethods(res?.data || []);
+      const res = await getAdminShippingMethods({ page: 1, limit: 10 });
+      const list = res?.data?.shippingMethods || res?.data?.items || res?.data || [];
+      setMethods(Array.isArray(list) ? list : []);
     } catch (error) {
       console.error(error);
       toast.error(error?.response?.data?.message || error?.response?.data?.error || error?.message || "Something went wrong");
@@ -34,7 +35,9 @@ export default function ShippingMethodsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleEdit = (item) => { setSelected(item); setEditOpen(true); };
   const handleDelete = (item) => { setSelected(item); setDeleteOpen(true); };
