@@ -13,6 +13,7 @@ import { CouponListSkeleton } from "@/app/(admin)/dashboard/members/coupons/_com
 import { Pencil, Trash2 } from "lucide-react";
 import DeleteEventCouponDialog from "./DeleteEventCouponDialog";
 import UpdateEventCouponModal from "./UpdateEventCouponModal";
+import { Can } from "../../../_components/Can";
 
 export default function CouponEventTableBody({
     loading,
@@ -81,6 +82,7 @@ export default function CouponEventTableBody({
                             <TableCell className="text-right">
                                 <div className="flex justify-end gap-2">
                                     {/* Edit */}
+                                    <Can permission="event_coupons.update">
                                     <Button
                                         variant="outline"
                                         size="icon"
@@ -88,8 +90,10 @@ export default function CouponEventTableBody({
                                     >
                                         <Pencil className="h-4 w-4" />
                                     </Button>
+                                    </Can>
 
                                     {/* Delete */}
+                                    <Can permission="event_coupons.delete">
                                     <Button
                                         variant="destructive"
                                         size="icon"
@@ -97,6 +101,7 @@ export default function CouponEventTableBody({
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
+                                    </Can>
                                 </div>
                             </TableCell>
                         </TableRow>

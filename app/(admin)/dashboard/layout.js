@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Toaster } from "@/app/components/ui/sonner";
+import { AdminAccessGate } from "./_components/AdminAccessGate";
 import { DashboardHeader } from "./_components/DashboardHeader";
 import { DashboardSidebar } from "./_components/DashboardSidebar";
 import { CouponProvider } from "./context/CouponContext";
@@ -50,7 +51,9 @@ const DashboardLayout = ({ children }) => {
                   )}
                 >
                   <DashboardHeader />
-                  <main className="flex-1 p-6">{children}</main>
+                  <main className="flex-1 p-6">
+                    <AdminAccessGate>{children}</AdminAccessGate>
+                  </main>
                 </div>
               </div>
               <Toaster position="top-right" richColors />

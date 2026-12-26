@@ -12,6 +12,7 @@ import {
 import { updateAdminOrderStatus } from "@/services/admin/admin.order.service";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { usePermissions } from "../../../hooks/usePermissions";
 
 const BASE_STATUSES = [
   { value: "PENDING_PAYMENT", label: "Pending Payment" },
@@ -35,6 +36,7 @@ export default function OrderStatusUpdate({ order, onUpdated }) {
   const currentStatus = order?.orderStatus || "";
   const [status, setStatus] = useState(currentStatus);
   const [updating, setUpdating] = useState(false);
+  const { can, ready } = usePermissions();
 
   useEffect(() => {
     setStatus(currentStatus);
@@ -64,6 +66,9 @@ export default function OrderStatusUpdate({ order, onUpdated }) {
       setUpdating(false);
     }
   };
+
+  // Changing the status needs "Edit orders"; viewing the order doesn't.
+  if (ready && !can("orders.update")) return null;
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">

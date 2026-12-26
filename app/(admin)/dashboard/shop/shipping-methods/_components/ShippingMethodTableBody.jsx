@@ -4,6 +4,7 @@ import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { TableBody, TableCell, TableRow } from "@/app/components/ui/table";
 import { Pencil, Trash2 } from "lucide-react";
+import { Can } from "../../../_components/Can";
 
 const money = (value) => `৳${Number(value || 0).toFixed(2)}`;
 
@@ -54,12 +55,16 @@ export default function ShippingMethodTableBody({ loading, methods, onEdit, onDe
           </TableCell>
           <TableCell className="text-right">
             <div className="flex justify-end gap-1">
+              <Can permission="shipping.update">
               <Button variant="ghost" size="icon" onClick={() => onEdit(item)}>
                 <Pencil className="h-4 w-4" />
               </Button>
+              </Can>
+              <Can permission="shipping.delete">
               <Button variant="ghost" size="icon" onClick={() => onDelete(item)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
+              </Can>
             </div>
           </TableCell>
         </TableRow>

@@ -15,6 +15,7 @@ import ProductPageHeader from "./ProductPageHeader";
 import ProductDetailSheet from "./ProductDetailSheet";
 import EditProductModal from "./EditProductModal";
 import StatusDropdown from "./StatusDropdown";
+import { Can } from "../../_components/Can";
 import { toast } from "sonner";
 
 export default function ProductList() {
@@ -154,28 +155,32 @@ export default function ProductList() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditProduct(product);
-                              setEditOpen(true);
-                            }}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeleteId(product.id);
-                              setDeleteOpen(true);
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
+                          <Can permission="products.update">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditProduct(product);
+                                setEditOpen(true);
+                              }}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </Can>
+                          <Can permission="products.delete">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteId(product.id);
+                                setDeleteOpen(true);
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          </Can>
                         </div>
                       </TableCell>
                     </TableRow>

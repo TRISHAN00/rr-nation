@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { ConfirmModal } from "../../_components/ConfirmModal";
 import CreateCategoryModal from "./CreateCategoryModal";
 import EditCategoryModal from "./EditCategoryModal";
+import { Can } from "../../_components/Can";
 
 export default function CategoryList() {
   const [categories, setCategories] = useState([]);
@@ -78,9 +79,11 @@ export default function CategoryList() {
     <>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">E-commerce Categories</h2>
+        <Can permission="categories.create">
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-1.5" /> Create Category
         </Button>
+        </Can>
       </div>
 
       <div className="flex items-center gap-2 my-4">
@@ -159,6 +162,7 @@ export default function CategoryList() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Can permission="categories.update">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -169,6 +173,8 @@ export default function CategoryList() {
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
+                        </Can>
+                        <Can permission="categories.delete">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -179,6 +185,7 @@ export default function CategoryList() {
                         >
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
+                        </Can>
                       </div>
                     </TableCell>
                   </TableRow>

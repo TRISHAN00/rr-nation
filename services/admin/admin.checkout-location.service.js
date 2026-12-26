@@ -1,5 +1,10 @@
 import api from "@/lib/api";
 
+// The backend (e-commerce checkout/admin) only lists and adds locations:
+// there are no update, delete or enable/disable endpoints, so none are
+// called here. The Locations page itself shows the static Bangladesh data
+// (data/bangladeshLocations) and makes no API calls.
+
 // ── Divisions ──
 export const getDivisions = async () => {
   const { data } = await api.get("/e-commerce/checkout/admin/divisions");
@@ -8,21 +13,6 @@ export const getDivisions = async () => {
 
 export const createDivision = async (payload) => {
   const { data } = await api.post("/e-commerce/checkout/admin/divisions", payload);
-  return data;
-};
-
-export const updateDivision = async (id, payload) => {
-  const { data } = await api.put(`/e-commerce/checkout/admin/divisions/${id}`, payload);
-  return data;
-};
-
-export const deleteDivision = async (id) => {
-  const { data } = await api.delete(`/e-commerce/checkout/admin/divisions/${id}`);
-  return data;
-};
-
-export const toggleDivision = async (id) => {
-  const { data } = await api.patch(`/e-commerce/checkout/admin/divisions/${id}/toggle`);
   return data;
 };
 
@@ -37,21 +27,6 @@ export const createDistrict = async (payload) => {
   return data;
 };
 
-export const updateDistrict = async (id, payload) => {
-  const { data } = await api.put(`/e-commerce/checkout/admin/districts/${id}`, payload);
-  return data;
-};
-
-export const deleteDistrict = async (id) => {
-  const { data } = await api.delete(`/e-commerce/checkout/admin/districts/${id}`);
-  return data;
-};
-
-export const toggleDistrict = async (id) => {
-  const { data } = await api.patch(`/e-commerce/checkout/admin/districts/${id}/toggle`);
-  return data;
-};
-
 // ── Cities ──
 export const getCitiesByDistrict = async (districtId) => {
   const { data } = await api.get(`/e-commerce/checkout/admin/cities/${districtId}`);
@@ -60,20 +35,5 @@ export const getCitiesByDistrict = async (districtId) => {
 
 export const createCity = async (payload) => {
   const { data } = await api.post("/e-commerce/checkout/admin/cities", payload);
-  return data;
-};
-
-export const updateCity = async (id, payload) => {
-  const { data } = await api.put(`/e-commerce/checkout/admin/cities/${id}`, payload);
-  return data;
-};
-
-export const deleteCity = async (id) => {
-  const { data } = await api.delete(`/e-commerce/checkout/admin/cities/${id}`);
-  return data;
-};
-
-export const toggleCity = async (id) => {
-  const { data } = await api.patch(`/e-commerce/checkout/admin/cities/${id}/toggle`);
   return data;
 };

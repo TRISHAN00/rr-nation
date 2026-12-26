@@ -16,8 +16,11 @@ import {
   Trophy,
   Truck,
   User,
+  ShieldCheck,
   UserCheck
 } from "lucide-react";
+import { useAuthContext } from "@/context/AuthContext";
+import { canAccessPath } from "@/lib/admin-access";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -68,11 +71,35 @@ const menuItems = [
     ],
   },
   { title: "Registrations", icon: UserCheck, path: "/dashboard/registrations" },
+  // Super admins only (see lib/admin-access.js).
+  {
+    title: "Access Control",
+    icon: ShieldCheck,
+    children: [
+      { title: "Admins", path: "/dashboard/admins" },
+      { title: "Roles & Permissions", path: "/dashboard/roles" },
+      { title: "Audit Log", path: "/dashboard/audit-log" },
+    ],
+  },
 ];
+
+// Only the items (and sub-items) this admin may open.
+const visibleMenuItems = (access) =>
+  menuItems
+    .map((item) =>
+      item.children
+        ? { ...item, children: item.children.filter((c) => canAccessPath(access, c.path)) }
+        : item,
+    )
+    .filter((item) =>
+      item.children ? item.children.length > 0 : canAccessPath(access, item.path),
+    );
 
 export function DashboardSidebar({ collapsed, onToggle }) {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);
+  const { adminAccess, accessReady } = useAuthContext() || {};
+  const items = accessReady ? visibleMenuItems(adminAccess) : [];
 
   // Auto-open parent menu if a child path is active
   useEffect(() => {
@@ -112,7 +139,7 @@ export function DashboardSidebar({ collapsed, onToggle }) {
 
       {/* Navigation */}
       <nav className="flex flex-col gap-1 p-3 overflow-y-auto h-[calc(100vh-64px)] scrollbar-hide">
-        {menuItems?.map((item) => {
+        {items.map((item) => {
           const hasChildren = item.children?.length > 0;
           const isActive = pathname === item.path || (hasChildren && item.children.some(c => c.path === pathname));
           const isOpen = openMenu === item.title;

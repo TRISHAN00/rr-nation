@@ -12,6 +12,7 @@ import CreateShippingMethodModal from "./_components/CreateShippingMethodModal";
 import EditShippingMethodModal from "./_components/EditShippingMethodModal";
 import DeleteShippingMethodDialog from "./_components/DeleteShippingMethodDialog";
 import { toast } from "sonner";
+import { Can } from "../../_components/Can";
 
 export default function ShippingMethodsPage() {
   const [methods, setMethods] = useState([]);
@@ -49,9 +50,11 @@ export default function ShippingMethodsPage() {
           <h1 className="text-2xl font-bold">Shipping Methods</h1>
           <p className="text-sm text-muted-foreground">Delivery speed and charge the customer picks at checkout (e.g. Inside Dhaka ৳60, Outside Dhaka ৳120). Payment (Online or Cash on Delivery) is chosen separately at checkout.</p>
         </div>
+        <Can permission="shipping.create">
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-2" /> Add Method
         </Button>
+        </Can>
       </div>
 
       <Card className="border-border bg-card shadow-sm overflow-hidden">

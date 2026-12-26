@@ -7,6 +7,7 @@ import { Asterisk, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import DeleteEvRegFormFieldModal from "./DeleteEvRegFormFieldModal";
 import UpdateEvRegFormFieldModal from "./UpdateEvRegFormFieldModal";
+import { Can } from "../../../_components/Can";
 
 export default function EvRegFormFieldTableBody({
     loading,
@@ -88,6 +89,7 @@ export default function EvRegFormFieldTableBody({
                             <TableCell className="text-right">
                                 <div className="flex justify-end gap-2">
                                     {/* Edit */}
+                                    <Can anyOf={["events.create","events.update"]}>
                                     <Button
                                         variant="outline"
                                         size="icon"
@@ -95,8 +97,10 @@ export default function EvRegFormFieldTableBody({
                                     >
                                         <Pencil className="h-4 w-4" />
                                     </Button>
+                                    </Can>
 
                                     {/* Delete */}
+                                    <Can anyOf={["events.create","events.update"]}>
                                     <Button
                                         variant="destructive"
                                         size="icon"
@@ -104,6 +108,7 @@ export default function EvRegFormFieldTableBody({
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
+                                    </Can>
                                 </div>
                             </TableCell>
                         </TableRow>

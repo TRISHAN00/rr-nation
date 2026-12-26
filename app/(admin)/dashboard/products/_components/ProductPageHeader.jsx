@@ -4,6 +4,7 @@ import { Button } from "@/app/components/ui/button";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import CreateProductModal from "./CreateProductModal";
+import { Can } from "../../_components/Can";
 
 export default function ProductPageHeader({ onRefresh }) {
   const [open, setOpen] = useState(false);
@@ -13,9 +14,11 @@ export default function ProductPageHeader({ onRefresh }) {
       <h2 className="text-lg font-semibold">Products</h2>
 
       <div className="flex items-center gap-2">
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4 mr-1.5" /> Create Product
-        </Button>
+        <Can permission="products.create">
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Create Product
+          </Button>
+        </Can>
       </div>
 
       <CreateProductModal open={open} setOpen={setOpen} onRefresh={onRefresh} />

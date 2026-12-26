@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ConfirmModal } from "../../_components/ConfirmModal";
 import CreateBrandModal from "./CreateBrandModal";
 import EditBrandModal from "./EditBrandModal";
+import { Can } from "../../_components/Can";
 
 export default function BrandList() {
   const [brands, setBrands] = useState([]);
@@ -69,9 +70,11 @@ export default function BrandList() {
           <h2 className="text-lg font-semibold">Brands</h2>
           <p className="text-sm text-muted-foreground">Manage e-commerce brands</p>
         </div>
+        <Can permission="brands.create">
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-1.5" /> Create Brand
         </Button>
+        </Can>
       </div>
 
       <div className="relative w-full max-w-sm my-4">
@@ -124,12 +127,16 @@ export default function BrandList() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Can permission="brands.update">
                         <Button variant="ghost" size="icon" onClick={() => { setEditBrand(brand); setEditOpen(true); }}>
                           <Edit className="h-4 w-4" />
                         </Button>
+                        </Can>
+                        <Can permission="brands.delete">
                         <Button variant="ghost" size="icon" onClick={() => { setDeleteId(brand.id); setDeleteOpen(true); }}>
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
+                        </Can>
                       </div>
                     </TableCell>
                   </TableRow>

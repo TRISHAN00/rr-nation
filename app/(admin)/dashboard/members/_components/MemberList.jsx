@@ -34,6 +34,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { MemberListSkeleton } from "./MemberSkeleton";
+import { Can } from "../../_components/Can";
 
 export default function MemberList({
   members = [],
@@ -204,14 +205,16 @@ export default function MemberList({
                     {/* ACTIONS DROP-DOWN */}
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
-                          onClick={() => onEdit(item)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        <Can permission="members.update">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                            onClick={() => onEdit(item)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </Can>
 
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -233,6 +236,7 @@ export default function MemberList({
                               <Eye className="mr-2 h-3.5 w-3.5" /> Details
                             </DropdownMenuItem>
 
+                            <Can permission="members.update">
                             <DropdownMenuSeparator />
                             {item.adminApproval !== "approved" && (
                               <DropdownMenuItem
@@ -250,6 +254,7 @@ export default function MemberList({
                                 <XCircle className="mr-2 h-3.5 w-3.5" /> Reject
                               </DropdownMenuItem>
                             )}
+                            </Can>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
