@@ -80,7 +80,7 @@ export default function TestimonialSec({ data }) {
           }}
         >
           {testimonials?.map((testimonial, index) => (
-            <SwiperSlide key={testimonial?.id ?? index}>
+            <SwiperSlide key={testimonial?.id ?? index} className="!h-auto">
               <TestimonialCard testimonial={testimonial} />
             </SwiperSlide>
           ))}

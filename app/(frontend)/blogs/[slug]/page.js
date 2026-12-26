@@ -3,6 +3,7 @@ import ShareLinks from "@/app/components/common/ShareLinks";
 import UsefulLinks from "@/app/components/common/UsefulLinks";
 import BlogDetail from "@/app/components/pages/blogs/BlogDetail";
 import RelatedBlogCard from "@/app/components/pages/blogs/RelatedBlogCard";
+import { getBlogAuthor, getBlogExcerpt } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import { getBlogDetailApi, getBlogListApi } from "../../api/blog-api";
 
@@ -20,13 +21,13 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${blog?.title || "Blog"} | RunRise Nation Blog`,
-    description: blog?.meta_description || blog?.body?.slice(0, 160),
+    description: blog?.meta_description || getBlogExcerpt(blog?.body, 160),
     openGraph: {
       title: blog?.og_title || blog?.title,
       description: blog?.og_description || blog?.meta_description,
       type: "article",
       publishedTime: blog?.date ? `${blog.date}T00:00:00.000Z` : "2024-01-30T00:00:00.000Z",
-      authors: ["RunRise Nation"],
+      authors: [getBlogAuthor(res?.data).name],
       images: [
         {
           url: res?.data?.images?.list?.[0]?.full_path,

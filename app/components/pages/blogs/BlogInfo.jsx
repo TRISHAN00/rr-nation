@@ -1,10 +1,21 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
+import { getBlogAuthor, hasHtml } from "@/lib/blog";
+import { sanitizeBlogHtml } from "@/lib/blog-html";
 import { Calendar } from "lucide-react";
 
 export default function BlogInfo({ blog }) {
   const data = blog?.data;
-  const images = Array.isArray(blog?.images?.list) ? blog.images.list : [];
-  const authorInfo = images.find(image => image?.isAuthor === "on") || {};
+  const author = getBlogAuthor(blog);
+  const initials = author.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase();
+  // Formatted posts (bold, sizes, lists...) arrive as HTML from the CMS
+  // editor; older posts are plain text.
+  const isFormatted = hasHtml(data?.body);
 
   const date = data?.date ? new Date(data.date) : null;
   const formattedDate = date ? date.toLocaleDateString("en-GB", {
@@ -32,20 +43,12 @@ export default function BlogInfo({ blog }) {
         {/* Author */}
         <li className="flex items-center gap-2.5">
           <Avatar className="w-7 h-7 sm:w-8 sm:h-8">
-            
-            <AvatarImage
-              src={authorInfo?.full_path ? authorInfo?.full_path : "https://github.com/shadcn.png"}
-            />
-            <AvatarFallback>
-              {authorInfo.short_title
-                ?.split(" ")
-                .map((n) => n[0])
-                .join("")}
-            </AvatarFallback>+
+            {author.avatar && <AvatarImage src={author.avatar} alt={author.name} />}
+            <AvatarFallback className="bg-brand text-white text-xs">{initials}</AvatarFallback>
           </Avatar>
 
           <p className="text-[14px] sm:text-[16px] font-medium leading-6">
-            {authorInfo?.short_title}
+            {author.name}
           </p>
         </li>
 
@@ -59,11 +62,18 @@ export default function BlogInfo({ blog }) {
       </ul>
 
       {/* Content */}
-      <div className="text-[14px] sm:text-[15px] lg:text-[16px]
-        leading-6 sm:leading-7 text-dark whitespace-pre-line"
-      >
-        {data?.body}
-      </div>
+      {isFormatted ? (
+        <div
+          className="blog-content text-[14px] sm:text-[15px] lg:text-[16px] leading-6 sm:leading-7 text-dark"
+          dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(data?.body) }}
+        />
+      ) : (
+        <div className="text-[14px] sm:text-[15px] lg:text-[16px]
+          leading-6 sm:leading-7 text-dark whitespace-pre-line"
+        >
+          {data?.body}
+        </div>
+      )}
     </div>
   );
 }

@@ -8,7 +8,9 @@ export default function TestimonialCard({ testimonial }) {
   const message = testimonial?.data?.description || "";
   
   return (
-    <div className="bg-white flex flex-col h-[300px] sm:flex-row gap-5 sm:gap-7.5 pt-6 sm:pt-10 pb-6 sm:pb-25 px-5 sm:px-7.5 rounded-4xl overflow-hidden  duration-300">
+    // Height follows the text (long reviews are no longer cut off); slides in
+    // a row stretch to the tallest, so the cards still line up.
+    <div className="bg-white flex flex-col h-full min-h-[300px] sm:flex-row gap-5 sm:gap-7.5 pt-6 sm:pt-10 pb-6 sm:pb-12 px-5 sm:px-7.5 rounded-4xl duration-300">
 
       {/* Avatar */}
       <div className="shrink-0">

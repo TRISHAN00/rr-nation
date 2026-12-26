@@ -32,7 +32,7 @@ export default function HomeShopSection() {
   if (!loading && categories.length === 0 && deals.length === 0) return null;
 
   return (
-    <section className="bg-white py-20 lg:py-28 overflow-hidden">
+    <section className="bg-white pt-20 lg:pt-28 pb-10 lg:pb-12 overflow-hidden">
       <div className="container mx-auto px-7.5">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
           <div>
@@ -71,11 +71,13 @@ export default function HomeShopSection() {
                 1280: { slidesPerView: 8 },
               }}
             >
+              {/* Same equal-height fix as the deals below: !h-auto on the slide,
+                  h-full on the card, so one- and two-line names line up. */}
               {categories.map((cat) => (
-                <SwiperSlide key={cat.id}>
+                <SwiperSlide key={cat.id} className="!h-auto">
                   <Link
                     href={`/shop/category/${cat.slug}`}
-                    className="group flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-[#FAFAFA] p-4 hover:border-brand/40 hover:bg-brand/5 transition-all"
+                    className="group flex h-full flex-col items-center gap-3 rounded-2xl border border-border/60 bg-[#FAFAFA] p-4 hover:border-brand/40 hover:bg-brand/5 transition-all"
                   >
                     <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-xl bg-white border border-border/50 flex items-center justify-center overflow-hidden">
                       {cat.iconUrl || cat.imageUrl ? (
@@ -131,8 +133,12 @@ export default function HomeShopSection() {
                 1280: { slidesPerView: 4 },
               }}
             >
+              {/* Swiper's own CSS sets every slide to height:100%, which beats
+                  a plain h-auto and stops slides stretching. !h-auto lets each
+                  slide grow to the tallest card in the row, and the card's
+                  h-full + mt-auto keep price and button lined up at the bottom. */}
               {deals.map((product) => (
-                <SwiperSlide key={product.id} className="h-auto pb-2">
+                <SwiperSlide key={product.id} className="!h-auto pb-2">
                   <ProductCard product={product} className="h-full" />
                 </SwiperSlide>
               ))}

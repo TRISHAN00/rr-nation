@@ -1,11 +1,10 @@
+import { getBlogAuthor, getBlogExcerpt } from "@/lib/blog";
 import { Quote } from "lucide-react";
 
 export default function BlogQuote({ blog }) {
   const data = blog?.data;
-  const author = blog?.images?.list?.[0]?.short_title || "RunRise Nation";
-  const excerpt =
-    data?.meta_description ||
-    (data?.body?.length > 200 ? `${data.body.slice(0, 200)}...` : data?.body);
+  const author = getBlogAuthor(blog).name;
+  const excerpt = data?.meta_description || getBlogExcerpt(data?.body, 200);
 
   return (
     <div className="bg-[#E0F7F6]
