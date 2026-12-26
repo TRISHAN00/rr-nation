@@ -9,6 +9,7 @@ import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { loginAdmin } from "@/services/admin/admin.auth.service";
 import { Eye, EyeOffIcon } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -89,7 +90,14 @@ export default function AdminLoginPage() {
 
             {error && <p className="text-sm text-red-500">{error}</p>}
 
-           
+            <div className="flex justify-end text-sm">
+              <Link
+                href="/admin/forgot-password"
+                className="font-medium text-brand hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
             <Button
               className="w-full"

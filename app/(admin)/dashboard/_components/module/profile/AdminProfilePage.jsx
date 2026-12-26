@@ -13,19 +13,12 @@ import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { useAuthContext } from "@/context/AuthContext";
 import api from "@/lib/api";
+import { PASSWORD_RULES } from "@/lib/password-rules";
 import { getProfileData, updatePassword, updateProfile } from "@/services/user.service";
 import { Camera, Check, Eye, EyeOff, KeyRound, Loader2, Save, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-// Same rules as the backend's @IsStrongPassword() default.
-const PASSWORD_RULES = [
-  { label: "At least 8 characters", test: (p) => p.length >= 8 },
-  { label: "An uppercase letter", test: (p) => /[A-Z]/.test(p) },
-  { label: "A lowercase letter", test: (p) => /[a-z]/.test(p) },
-  { label: "A number", test: (p) => /\d/.test(p) },
-  { label: "A symbol (e.g. ! @ # $)", test: (p) => /[^A-Za-z0-9]/.test(p) },
-];
 
 const errorMessage = (err, fallback) => {
   const msg = err?.response?.data?.message || err?.response?.data?.error || err?.message;
