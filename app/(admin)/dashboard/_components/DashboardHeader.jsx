@@ -16,7 +16,7 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { useAuthContext } from "@/context/AuthContext";
 import { logoutAdmin } from "@/services/admin/admin.auth.service";
-import { Moon, Search, Sun, User } from "lucide-react";
+import { KeyRound, Moon, Search, Sun, User } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "../context/ThemeContext";
 
@@ -52,19 +52,22 @@ export function DashboardHeader() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="gap-2 px-2">
-              {user?.image && (
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={user?.image} />
-                  <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                    AD
-                  </AvatarFallback>
-                </Avatar>
-              )}
+              <Avatar className="h-8 w-8">
+                {user?.image && <AvatarImage src={user?.image} />}
+                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                  {[user?.firstName, user?.lastName]
+                    .filter(Boolean)
+                    .map((s) => s[0])
+                    .join("")
+                    .toUpperCase() || "AD"}
+                </AvatarFallback>
+              </Avatar>
 
               <div className="hidden flex-col items-start text-left md:flex">
-                {user?.role?.title && (
+                {(user?.firstName || user?.role?.title) && (
                   <span className="text-sm font-medium">
-                    {user?.role?.title}
+                    {[user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+                      user?.role?.title}
                   </span>
                 )}
 
@@ -79,10 +82,16 @@ export function DashboardHeader() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Link className=" flex items-center w-full" href={"/profile"}>
+            <DropdownMenuItem asChild>
+              <Link className="flex items-center w-full cursor-pointer" href="/dashboard/profile">
                 <User className="mr-2 h-4 w-4" />
                 Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link className="flex items-center w-full cursor-pointer" href="/dashboard/profile#password">
+                <KeyRound className="mr-2 h-4 w-4" />
+                Change Password
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
