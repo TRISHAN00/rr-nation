@@ -22,9 +22,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import BIBInput from "./BIBInput";
 import OrderDataField from "./OrderDataField";
+import { Can } from "../../../Can";
+import { usePermissions } from "../../../../hooks/usePermissions";
 
 export default function OrderSheet({ selectedReg, onBibUpdate }) {
   const [editingBib, setEditingBib] = useState(null);
+  const canEditBib = usePermissions().can("registrations.update");
   const [editForm, setEditForm] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -148,7 +151,9 @@ export default function OrderSheet({ selectedReg, onBibUpdate }) {
 
                 <AccordionContent className="border-t border-border/50 pt-4 pb-4">
                   {/* BIB Input component */}
-                  <BIBInput item={item} />
+                  <Can permission="registrations.update">
+                    <BIBInput item={item} />
+                  </Can>
 
                   {/* Bib Details */}
                   {item?.bib && (
@@ -166,7 +171,7 @@ export default function OrderSheet({ selectedReg, onBibUpdate }) {
                           }`}>
                             {item.bib.adminApproval}
                           </Badge>
-                          {editingBib !== item.id && (
+                          {canEditBib && editingBib !== item.id && (
                             <button
                               type="button"
                               onClick={() => startEdit(item.bib, item.id)}

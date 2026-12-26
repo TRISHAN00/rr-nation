@@ -1,30 +1,31 @@
 import AutoSlideItem from "./AutoSlideItem";
 
+// Seconds each announcement takes to pass by. Lower = faster.
+const SECONDS_PER_ITEM = 5;
+const MIN_DURATION = 15;
+
 export default function AutoSlideLogo({ data }) {
-  const items = data?.posts?.list;
+  const items = data?.posts?.list || [];
+  if (!items.length) return null;
+
+  // The track holds the list twice and moves by half its width, so the
+  // second copy lands exactly where the first began: a seamless loop.
+  const duration = Math.max(MIN_DURATION, items.length * SECONDS_PER_ITEM);
 
   return (
     <section className="bg-brand py-6 overflow-hidden">
       <div
-        className="flex w-max gap-10"
-        style={{
-          animation: "marquee 100s linear infinite",
-        }}
+        className="announcement-marquee flex w-max"
+        style={{ "--marquee-duration": `${duration}s` }}
       >
-        {
-          items?.length > 0 && items.map((item, index) => (
-            <AutoSlideItem key={index} item={item} />
-          ))
-        }
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0 gap-10 pr-10" aria-hidden={copy === 1}>
+            {items.map((item, index) => (
+              <AutoSlideItem key={`${copy}-${index}`} item={item} />
+            ))}
+          </div>
+        ))}
       </div>
-
-      {/* global keyframes */}
-      <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-      `}</style>
     </section>
   );
 }

@@ -32,6 +32,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import DashboardEventBadges from "./DashboardEventCardBadge";
+import { usePermissions } from "../../hooks/usePermissions";
 
 export default function DashboardEventCardHeader({
   TypeIcon,
@@ -43,9 +44,12 @@ export default function DashboardEventCardHeader({
   loading,
 }) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const { can } = usePermissions();
+  const canEdit = can("events.update");
+  const canDelete = can("events.delete");
   const status = String(event?.adminApproval || "pending").toLowerCase();
-  const canApprove = status !== "approved";
-  const canReject = status !== "rejected";
+  const canApprove = canEdit && status !== "approved";
+  const canReject = canEdit && status !== "rejected";
 
   return (
     <CardHeader className="pb-3">
@@ -86,11 +90,13 @@ export default function DashboardEventCardHeader({
                   <Eye className="mr-2 h-4 w-4" /> View Details
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/dashboard/events/edit/${event.id}`}>
-                  <Edit className="mr-2 h-4 w-4" /> Edit
-                </Link>
-              </DropdownMenuItem>
+              {canEdit && (
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/events/edit/${event.id}`}>
+                    <Edit className="mr-2 h-4 w-4" /> Edit
+                  </Link>
+                </DropdownMenuItem>
+              )}
               {canApprove && (
                 <DropdownMenuItem
                   className="text-emerald-600 focus:text-emerald-600"
@@ -115,15 +121,17 @@ export default function DashboardEventCardHeader({
                   <XCircle className="mr-2 h-4 w-4" /> Reject
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem
-                className="text-destructive"
-                onSelect={(e) => {
-                  e.preventDefault();
-                  setShowDeleteModal(true);
-                }}
-              >
-                <Trash2 className="mr-2 h-4 w-4" /> Delete
-              </DropdownMenuItem>
+              {canDelete && (
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setShowDeleteModal(true);
+                  }}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

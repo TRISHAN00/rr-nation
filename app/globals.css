@@ -586,3 +586,48 @@ body {
   border-color: #dd7e2a;
   color: #ffffff;
 }
+
+/* ── Blog post body: formatting from the CMS editor ──
+   Tailwind's reset removes heading sizes, list bullets, bold etc., so give
+   rich-text content its look back. Inline styles from the editor (font size,
+   colour, alignment) still win, since they are on the elements themselves. */
+.blog-content > * + * { margin-top: 1em; }
+.blog-content p:empty { display: none; }
+.blog-content strong, .blog-content b { font-weight: 700; }
+.blog-content em, .blog-content i { font-style: italic; }
+.blog-content u { text-decoration: underline; }
+.blog-content s, .blog-content strike, .blog-content del { text-decoration: line-through; }
+.blog-content h1 { font-size: 2em; line-height: 1.25; font-weight: 700; }
+.blog-content h2 { font-size: 1.6em; line-height: 1.3; font-weight: 700; }
+.blog-content h3 { font-size: 1.35em; line-height: 1.35; font-weight: 700; }
+.blog-content h4 { font-size: 1.15em; font-weight: 700; }
+.blog-content h5, .blog-content h6 { font-size: 1em; font-weight: 700; }
+.blog-content ul { list-style: disc; padding-left: 1.5em; }
+.blog-content ol { list-style: decimal; padding-left: 1.5em; }
+.blog-content li + li { margin-top: 0.35em; }
+.blog-content a { color: var(--color-brand, #00a19a); text-decoration: underline; }
+.blog-content blockquote { border-left: 4px solid #00a19a; padding-left: 1em; font-style: italic; color: #555; }
+.blog-content img { max-width: 100%; height: auto; border-radius: 12px; }
+.blog-content table { width: 100%; border-collapse: collapse; }
+.blog-content th, .blog-content td { border: 1px solid #e5e7eb; padding: 0.5em 0.75em; text-align: left; }
+.blog-content pre { overflow-x: auto; background: #f5f5f5; padding: 1em; border-radius: 8px; }
+.blog-content hr { border: 0; border-top: 1px solid #e5e7eb; }
+.blog-content font[size="1"] { font-size: 0.75em; }
+.blog-content font[size="2"] { font-size: 0.875em; }
+.blog-content font[size="4"] { font-size: 1.25em; }
+.blog-content font[size="5"] { font-size: 1.5em; }
+.blog-content font[size="6"] { font-size: 2em; }
+.blog-content font[size="7"] { font-size: 3em; }
+
+/* ── Home announcement marquee ── */
+@keyframes announcement-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.announcement-marquee {
+  animation: announcement-marquee var(--marquee-duration, 30s) linear infinite;
+}
+.announcement-marquee:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .announcement-marquee { animation-duration: calc(var(--marquee-duration, 30s) * 3); }
+}

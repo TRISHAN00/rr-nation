@@ -20,6 +20,10 @@ export default function DeleteCouponDialog({
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
+    if (!couponId) {
+      toast.error("No coupon selected");
+      return;
+    }
     try {
       setLoading(true);
 

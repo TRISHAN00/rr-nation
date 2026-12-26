@@ -22,6 +22,9 @@ const isPaymentSuccess = (order) => {
 const canCancelOrder = (order) => {
   const status = String(order?.orderStatus || "").toUpperCase();
   if (isPaymentSuccess(order)) return false;
+  // Cash on delivery orders are confirmed at once; like paid orders, the
+  // backend no longer lets the customer cancel them.
+  if (String(order?.paymentMethod || "").toUpperCase() === "COD") return false;
   return status !== "CANCELLED" && status !== "COMPLETED" && status !== "DELIVERED";
 };
 

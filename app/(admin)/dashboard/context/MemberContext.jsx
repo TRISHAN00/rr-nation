@@ -1,4 +1,6 @@
 "use client";
+import { useAuthContext } from "@/context/AuthContext";
+import { canAny } from "@/lib/admin-access";
 import { getAllDashboardMembers, updateMemberStatus } from "@/services/admin/admin.member.service";
 import {
   createContext,
@@ -20,13 +22,19 @@ export default function MemberProvider({ children }) {
   const [totalItems, setTotalItems] = useState(0); // Added to track total for pagination
   const [adminApproval, setAdminApproval] = useState("");
   const [memberType, setMemberType] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState(""); // Added
+  // Default to paid: unpaid applications are not submissions yet. "" = all.
+  const [paymentStatus, setPaymentStatus] = useState("paid");
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // This provider wraps every dashboard page: only load members for admins
+  // who may view members.
+  const { adminAccess, accessReady } = useAuthContext() || {};
+  const canLoad = Boolean(accessReady && canAny(adminAccess, "members.view"));
 
   const fetchMembers = useCallback(async () => {
     const token =
       typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-    if (!token) return;
+    if (!token || !canLoad) return;
 
     try {
       setLoading(true);
@@ -48,7 +56,7 @@ export default function MemberProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, adminApproval, memberType, paymentStatus, search, refreshKey]);
+  }, [page, limit, adminApproval, memberType, paymentStatus, search, refreshKey, canLoad]);
 
   const refreshMembers = useCallback(() => {
     setRefreshKey((k) => k + 1);

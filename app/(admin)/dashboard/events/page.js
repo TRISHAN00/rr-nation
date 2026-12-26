@@ -12,6 +12,7 @@ import DashboardEventList from "./_components/DashboardEventList";
 import DashboardEventLoading from "./_components/DashboardEventLoading";
 import DashboardEventSearch from "./_components/DashboardEventSearch";
 import DashboardEventTab from "./_components/DashboardEventTab";
+import { Can } from "../_components/Can";
 
 export default function DashboardEventsPage() {
   const {
@@ -69,9 +70,11 @@ export default function DashboardEventsPage() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <DashboardEventSearch search={search} setSearch={setSearch} />
             <DashboardDateFilter date={date} setDate={setDate} />
+            <Can permission="events.create">
             <Button asChild className="shrink-0">
               <Link href="/dashboard/events/create"><Plus className="mr-2 h-4 w-4" />Create Event</Link>
             </Button>
+            </Can>
           </div>
         </div>
 

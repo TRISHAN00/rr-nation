@@ -66,6 +66,19 @@ export default function MemberDetailView({ member }) {
 
   return (
     <div className="mt-6 w-full mx-auto">
+      {!isPaid && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <div>
+            <p className="text-sm font-bold text-amber-900">Your membership application is not submitted yet</p>
+            <p className="text-xs text-amber-800 mt-0.5">
+              Complete the registration fee payment to submit your application for admin review.
+            </p>
+          </div>
+          <Button size="sm" onClick={() => setOpen(true)} className="shrink-0 text-xs font-semibold gap-1.5">
+            <CreditCard className="h-3.5 w-3.5" /> Pay &amp; Submit
+          </Button>
+        </div>
+      )}
       <Tabs defaultValue="profile" className="space-y-6">
         <div className="border-b pb-1">
           <TabsList className="bg-muted/50 p-1 h-10 gap-1 rounded-lg">

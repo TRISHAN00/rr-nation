@@ -1,5 +1,7 @@
 "use client";
 
+import { FULL_ACCESS, NO_ACCESS, getAdminAccess, hasAnyAccess } from "@/lib/admin-access";
+import { getMyAdminAccess } from "@/services/admin/admin.access.service";
 import { getProfileData } from "@/services/user.service";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
@@ -18,6 +20,9 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
+  // Admin sessions only: which dashboard modules this admin may open.
+  const [adminAccess, setAdminAccess] = useState(NO_ACCESS);
+  const [accessReady, setAccessReady] = useState(false);
 
   // Define fetchProfile as a reusable function
   const fetchProfile = useCallback(async () => {
@@ -53,6 +58,33 @@ export const AuthProvider = ({ children }) => {
       setUser(storedUser);
       setIsAuthenticated(true);
       setLoading(false);
+
+      // Load the admin's current roles and permissions (a super admin may
+      // have changed them since this admin signed in).
+      try {
+        const access = await getMyAdminAccess();
+        const merged = {
+          ...(readStoredUser() || storedUser || {}),
+          adminAccess: {
+            isSuperAdmin: Boolean(access?.isSuperAdmin),
+            permissions: Array.isArray(access?.permissions) ? access.permissions : [],
+            roles: Array.isArray(access?.roles) ? access.roles : [],
+          },
+        };
+        localStorage.setItem("userData", JSON.stringify(merged));
+        setUser(merged);
+        setAdminAccess(getAdminAccess(merged));
+      } catch (err) {
+        // 404: the backend does not have admin access control yet, so every
+        // admin still has full access. Otherwise (e.g. offline) use what was
+        // saved on the last load. The backend refuses anything an admin may
+        // not do either way; this only affects what the dashboard shows.
+        const stored = getAdminAccess(storedUser);
+        const status = err?.response?.status;
+        setAdminAccess(status === 404 || !hasAnyAccess(stored) ? FULL_ACCESS : stored);
+      } finally {
+        setAccessReady(true);
+      }
       return;
     }
 
@@ -83,6 +115,8 @@ export const AuthProvider = ({ children }) => {
         user, 
         setUser, 
         loading,
+        adminAccess,
+        accessReady,
         refreshProfile: fetchProfile // Export this function
       }}
     >

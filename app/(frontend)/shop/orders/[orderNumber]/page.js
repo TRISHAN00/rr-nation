@@ -124,12 +124,17 @@ export default function ShopOrderDetailPage() {
   const status = String(order?.orderStatus || "").toUpperCase();
   const paymentStatus = String(order?.paymentStatus || "").toUpperCase();
   const paymentSuccess = paymentStatus === "PAID" || paymentStatus === "SUCCESS";
+  // Cash on delivery is confirmed without online payment: it is paid in cash
+  // on delivery, so there is nothing to pay online and (once confirmed, like
+  // a paid order) it can no longer be cancelled by the customer.
+  const isCod = String(order?.paymentMethod || "").toUpperCase() === "COD";
   const canCancel =
+    !isCod &&
     !paymentSuccess &&
     status !== "CANCELLED" &&
     status !== "COMPLETED" &&
     status !== "DELIVERED";
-  const canPay = !paymentSuccess && status !== "CANCELLED";
+  const canPay = !isCod && !paymentSuccess && status !== "CANCELLED";
 
   return (
     <>
@@ -176,6 +181,11 @@ export default function ShopOrderDetailPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <StatusBadge label="Order" value={order.orderStatus} />
                   <StatusBadge label="Payment" value={order.paymentStatus} />
+                  {isCod && (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">
+                      Cash on Delivery
+                    </span>
+                  )}
                   {canPay && (
                     <button
                       type="button"

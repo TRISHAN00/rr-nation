@@ -4,6 +4,7 @@ import { Button } from "@/app/components/ui/button";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import CreateCouponModal from "./CreateCouponModal";
+import { Can } from "../../../_components/Can";
 
 export default function CouponPageHeader({ onCoupons, coupons, onExportCSV }) {
   const [open, setOpen] = useState(false);
@@ -18,9 +19,11 @@ export default function CouponPageHeader({ onCoupons, coupons, onExportCSV }) {
             <Download className="h-4 w-4 mr-1.5" /> Export CSV
           </Button>
         )}
+        <Can permission="member_coupons.create">
         <Button onClick={() => setOpen(true)}>
           + Create Coupon
         </Button>
+        </Can>
       </div>
 
       <CreateCouponModal open={open} setOpen={setOpen} onCoupons={onCoupons} />

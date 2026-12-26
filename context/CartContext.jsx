@@ -265,6 +265,7 @@ export function CartProvider({ children }) {
           ? {
               ...shopSummaryData,
               coupon: shopResData?.coupon ?? null,
+              couponNotice: shopResData?.couponNotice || null,
               productPrice: toNumber(shopSummaryData.productPrice, effectiveSubtotal),
               productDiscountPrice: toNumber(shopSummaryData.productDiscountPrice, 0),
               couponDiscount: toNumber(shopSummaryData.couponDiscount, 0),
@@ -522,7 +523,7 @@ export function CartProvider({ children }) {
 
   // ── Shop Coupon ──
   const applyShopCouponAction = async (code) => {
-    const trimmed = (code || "").trim();
+    const trimmed = (code || "").trim().toUpperCase();
     if (!trimmed) throw new Error("Enter a coupon code");
     const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
     if (!token) throw new Error("Sign in to apply a coupon");

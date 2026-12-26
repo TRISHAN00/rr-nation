@@ -1,15 +1,14 @@
+import { getBlogAuthor, getBlogExcerpt } from "@/lib/blog";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function BlogCard({ blog }) {
   const title = blog?.data?.title;
-  const body = blog?.data?.body;
+  const body = getBlogExcerpt(blog?.data?.body, 180);
   const slug = blog?.data?.slug;
   const images = Array.isArray(blog?.images?.list) ? blog.images.list : [];
   const thumb = images.find(image => image?.full_path)?.full_path || null;
-  const author = images.find(image => image?.isAuthor === "on");
-  const authorName = author?.short_title || images[0]?.short_title;
-  const authorAvatar = author?.full_path || null;
+  const { name: authorName, avatar: authorAvatar } = getBlogAuthor(blog);
   const date = blog?.data?.date ? new Date(blog.data.date) : null;
   const formattedDate = date ? date.toLocaleDateString("en-GB", {
     day: "numeric",

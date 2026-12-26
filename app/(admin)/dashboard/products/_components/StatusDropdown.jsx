@@ -10,6 +10,7 @@ import {
 import { updateProductStatus } from "@/services/admin/admin.product.service";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const statuses = [
   { value: "APPROVED", label: "Approved", color: "bg-green-100 text-green-700" },
@@ -18,6 +19,7 @@ const statuses = [
 
 export default function StatusDropdown({ product, onRefresh }) {
   const [loading, setLoading] = useState(false);
+  const { can } = usePermissions();
 
   const currentStatus = statuses.find((s) => s.value === product?.approvalStatus) || statuses[1];
 
@@ -37,6 +39,15 @@ export default function StatusDropdown({ product, onRefresh }) {
       setLoading(false);
     }
   };
+
+  // Without edit permission the status is shown, not changeable.
+  if (!can("products.update")) {
+    return (
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${currentStatus.color}`}>
+        {currentStatus.label}
+      </span>
+    );
+  }
 
   return (
     <DropdownMenu>

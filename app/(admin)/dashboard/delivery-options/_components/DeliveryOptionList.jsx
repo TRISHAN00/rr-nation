@@ -15,6 +15,7 @@ import { ConfirmModal } from "../../_components/ConfirmModal";
 import CreateDeliveryOptionModal from "./CreateDeliveryOptionModal";
 import EditDeliveryOptionModal from "./EditDeliveryOptionModal";
 import { toast } from "sonner";
+import { Can } from "../../_components/Can";
 
 export default function DeliveryOptionList() {
   const [options, setOptions] = useState([]);
@@ -68,10 +69,12 @@ export default function DeliveryOptionList() {
   return (
     <>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Delivery Options</h2>
+        <div><h2 className="text-lg font-semibold">Product Delivery Info</h2><p className="text-xs text-muted-foreground max-w-xl">Information badges shown on a product page (e.g. &quot;Cash on Delivery available&quot;, &quot;Free delivery inside Dhaka&quot;). They do not change price or payment. Delivery charges are set in Shipping Methods; the customer picks Online or Cash on Delivery payment at checkout.</p></div>
+        <Can permission="delivery_options.create">
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-1.5" /> Create Delivery Option
         </Button>
+        </Can>
       </div>
 
       <Card className="border-border bg-card shadow-sm overflow-hidden">
@@ -136,6 +139,7 @@ export default function DeliveryOptionList() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Can permission="delivery_options.update">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -146,6 +150,8 @@ export default function DeliveryOptionList() {
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
+                        </Can>
+                        <Can permission="delivery_options.delete">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -156,6 +162,7 @@ export default function DeliveryOptionList() {
                         >
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
+                        </Can>
                       </div>
                     </TableCell>
                   </TableRow>

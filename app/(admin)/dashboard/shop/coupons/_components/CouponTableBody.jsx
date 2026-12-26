@@ -7,11 +7,17 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toggleEcommerceCoupon } from "@/services/admin/admin.ecommerce-coupon.service";
 import { toast } from "sonner";
+import { usePermissions } from "../../../hooks/usePermissions";
+import { Can } from "../../../_components/Can";
 
 export default function CouponTableBody({ loading, coupons, onEdit, onDelete, onRefresh }) {
   const [toggling, setToggling] = useState(null);
 
+  const { can } = usePermissions();
+  const canToggle = can("coupons.update");
+
   const handleToggle = async (coupon) => {
+    if (!canToggle) return;
     try {
       setToggling(coupon.id);
       await toggleEcommerceCoupon(coupon.id);
@@ -55,7 +61,8 @@ export default function CouponTableBody({ loading, coupons, onEdit, onDelete, on
           <TableCell>
             <Badge
               variant={coupon.isActive ? "default" : "secondary"}
-              className="cursor-pointer"
+              className={canToggle ? "cursor-pointer" : undefined}
+              title={canToggle ? "Click to switch" : undefined}
               onClick={() => handleToggle(coupon)}
             >
               {toggling === coupon.id ? "..." : coupon.isActive ? "Active" : "Inactive"}
@@ -66,12 +73,16 @@ export default function CouponTableBody({ loading, coupons, onEdit, onDelete, on
           </TableCell>
           <TableCell className="text-right">
             <div className="flex justify-end gap-1">
+              <Can permission="coupons.update">
               <Button variant="ghost" size="icon" onClick={() => onEdit(coupon)}>
                 <Pencil className="h-4 w-4" />
               </Button>
+              </Can>
+              <Can permission="coupons.delete">
               <Button variant="ghost" size="icon" onClick={() => onDelete(coupon)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
+              </Can>
             </div>
           </TableCell>
         </TableRow>

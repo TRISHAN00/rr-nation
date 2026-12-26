@@ -1,3 +1,5 @@
+"use client";
+
 import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { TableBody, TableCell, TableRow } from "@/app/components/ui/table";
@@ -5,6 +7,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import DeleteEventTicketDialog from "./DeleteEventTicketDialog";
 import UpdateEventTicketModal from "./UpdateEvTicketModal";
+import { Can } from "../../../_components/Can";
 
 export default function EvTicketTableBody({ tickets, loading, onRefresh, eventId }) {
 
@@ -58,6 +61,7 @@ export default function EvTicketTableBody({ tickets, loading, onRefresh, eventId
                         <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
                                 {/* Edit */}
+                                <Can anyOf={["events.create","events.update"]}>
                                 <Button
                                     variant="outline"
                                     size="icon"
@@ -65,8 +69,10 @@ export default function EvTicketTableBody({ tickets, loading, onRefresh, eventId
                                 >
                                     <Pencil className="h-4 w-4" />
                                 </Button>
+                                </Can>
 
                                 {/* Delete */}
+                                <Can anyOf={["events.create","events.update"]}>
                                 <Button
                                     variant="destructive"
                                     size="icon"
@@ -74,6 +80,7 @@ export default function EvTicketTableBody({ tickets, loading, onRefresh, eventId
                                 >
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
+                                </Can>
                             </div>
                         </TableCell>
                     </TableRow>

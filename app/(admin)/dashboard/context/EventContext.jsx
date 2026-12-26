@@ -8,6 +8,8 @@ import {
   updateEvent,
   updateEventAdminApproval,
 } from "@/services/admin/admin.event.service";
+import { useAuthContext } from "@/context/AuthContext";
+import { canAny } from "@/lib/admin-access";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import {
@@ -39,10 +41,15 @@ export default function EventProvider({ children }) {
 
   const router = useRouter();
 
+  // This provider wraps every dashboard page: only load events for admins
+  // who may view events.
+  const { adminAccess, accessReady } = useAuthContext() || {};
+  const canLoad = Boolean(accessReady && canAny(adminAccess, "events.view"));
+
   const fetchEvents = useCallback(async () => {
     const token =
       typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-    if (!token) return;
+    if (!token || !canLoad) return;
 
     try {
       setLoading(true);
@@ -71,7 +78,7 @@ export default function EventProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, isRunRiseNation, search, eventStage, eventType, adminApproval, date]);
+  }, [page, limit, isRunRiseNation, search, eventStage, eventType, adminApproval, date, canLoad]);
 
   useEffect(() => {
     fetchEvents();

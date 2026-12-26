@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/app/components/ui/button";
 import {
   DropdownMenu,
@@ -9,11 +11,14 @@ import {
 } from "@/app/components/ui/dropdown-menu";
 import { TableCell } from "@/app/components/ui/table";
 import { CheckCircle, Eye, Globe, MoreHorizontal, XCircle } from "lucide-react";
+import { usePermissions } from "../../hooks/usePermissions";
 
 export default function TableItemActionDrop({ item, onAction, onView }) {
+  const { can } = usePermissions();
+  const mayUpdate = can("organizers.update");
   const status = String(item?.adminApproval || "pending").toLowerCase();
-  const canApprove = status !== "approved";
-  const canReject = status !== "rejected";
+  const canApprove = mayUpdate && status !== "approved";
+  const canReject = mayUpdate && status !== "rejected";
   const hasStatusActions = canApprove || canReject;
 
   return (

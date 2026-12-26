@@ -13,6 +13,7 @@ import CreateCouponModal from "./_components/CreateCouponModal";
 import EditCouponModal from "./_components/EditCouponModal";
 import DeleteCouponDialog from "./_components/DeleteCouponDialog";
 import { toast } from "sonner";
+import { Can } from "../../_components/Can";
 
 export default function ShopCouponsPage() {
   const [coupons, setCoupons] = useState([]);
@@ -63,9 +64,11 @@ export default function ShopCouponsPage() {
           <h1 className="text-2xl font-bold">Shop Coupons</h1>
           <p className="text-sm text-muted-foreground">Manage e-commerce discount coupons</p>
         </div>
+        <Can permission="coupons.create">
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-2" /> Create Coupon
         </Button>
+        </Can>
       </div>
 
       {/* Table */}

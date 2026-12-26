@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/components/ui/ta
 import DivisionTab from "./_components/DivisionTab";
 import DistrictTab from "./_components/DistrictTab";
 import CityTab from "./_components/CityTab";
+import { BANGLADESH_LOCATION_COUNTS } from "@/data/bangladeshLocations";
 
 export default function ShopLocationsPage() {
   return (
@@ -11,7 +12,9 @@ export default function ShopLocationsPage() {
       <div>
         <h1 className="text-2xl font-bold">Checkout Locations</h1>
         <p className="text-sm text-muted-foreground">
-          Static Bangladesh data: 8 divisions, 64 districts and 495 cities/upazilas for checkout
+          Static Bangladesh data: {BANGLADESH_LOCATION_COUNTS.divisions} divisions,{" "}
+          {BANGLADESH_LOCATION_COUNTS.districts} districts and {BANGLADESH_LOCATION_COUNTS.cities}{" "}
+          cities/upazilas (including Dhaka and Chattogram city areas) for checkout
         </p>
       </div>
 

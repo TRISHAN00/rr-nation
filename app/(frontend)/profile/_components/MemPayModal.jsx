@@ -94,6 +94,10 @@ export default function MemPayModal({ open, setOpen, memberId }) {
                     <DialogTitle>Complete Your Payment</DialogTitle>
                 </DialogHeader>
 
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
+                    Your application is submitted for review only after the payment is completed.
+                </p>
+
                 <div className="space-y-4">
 
                     {/* Fee */}

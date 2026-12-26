@@ -54,7 +54,10 @@ export async function GET(request, { params }) {
   const url = `${baseUrl}/api/${segments.join("/")}${query ? `?${query}` : ""}`;
 
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    // Settings and other CMS reads change rarely: cache on the server for a
+    // minute and let browsers/CDN reuse the answer, instead of a CMS round
+    // trip on every page view.
+    const response = await fetch(url, { next: { revalidate: 60 } });
     if (!response.ok) {
       return NextResponse.json(
         { error: `HTTP error! status: ${response.status}` },
@@ -62,7 +65,11 @@ export async function GET(request, { params }) {
       );
     }
     const data = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: {
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+      },
+    });
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch CMS data" },

@@ -63,7 +63,7 @@ export default function FeaturedBlogSlide({ data, featuredBlogs }) {
 
 
   return (
-    <section className=" py-20 lg:py-35">
+    <section className="pt-10 lg:pt-12 pb-20 lg:pb-35">
       <div className="container m-auto px-7.5 ">
         <SubtitleWithArrow
           label={overLine}

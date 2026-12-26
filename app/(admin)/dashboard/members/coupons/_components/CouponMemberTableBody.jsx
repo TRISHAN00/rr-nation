@@ -13,6 +13,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { CouponListSkeleton } from "./CouponListSkeleton";
 import DeleteCouponDialog from "./DeleteCouponDialog";
 import UpdateCouponModal from "./UpdateCouponModal";
+import { Can } from "../../../_components/Can";
 
 export default function CouponMemberTableBody({
     loading,
@@ -79,6 +80,7 @@ export default function CouponMemberTableBody({
                             <TableCell className="text-right">
                                 <div className="flex justify-end gap-2">
                                     {/* Edit */}
+                                    <Can permission="member_coupons.update">
                                     <Button
                                         variant="outline"
                                         size="icon"
@@ -86,8 +88,10 @@ export default function CouponMemberTableBody({
                                     >
                                         <Pencil className="h-4 w-4" />
                                     </Button>
+                                    </Can>
 
                                     {/* Delete */}
+                                    <Can permission="member_coupons.delete">
                                     <Button
                                         variant="destructive"
                                         size="icon"
@@ -95,6 +99,7 @@ export default function CouponMemberTableBody({
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
+                                    </Can>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -114,7 +119,7 @@ export default function CouponMemberTableBody({
             <DeleteCouponDialog
                 open={deleteOpen}
                 setOpen={setDeleteOpen}
-                coupon={selectedCoupon}
+                couponId={selectedCoupon?.id}
                 onSuccess={onRefresh}
             />
         </>

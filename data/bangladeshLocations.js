@@ -4677,6 +4677,57 @@ export const BANGLADESH_DIVISIONS = [
   }
 ];
 
+// City-corporation areas (metropolitan thanas). The upazila list above only
+// covers rural upazilas, so customers inside Dhaka or Chattogram city could
+// not pick their real area (Mirpur, Uttara, Gulshan, ...).
+// IDs are fixed and must never be reused or renumbered: saved shipping
+// addresses and the backend `cities` table refer to them.
+const METRO_AREAS = [
+  {
+    districtId: 18, // Dhaka
+    startId: 496,
+    names: [
+      "Adabor", "Badda", "Bangshal", "Bhashantek", "Bhatara", "Bimanbandar",
+      "Cantonment", "Chawkbazar (Dhaka)", "Dakshinkhan", "Darus Salam", "Demra",
+      "Dhanmondi", "Gendaria", "Gulshan", "Hatirjheel", "Hazaribagh",
+      "Jatrabari", "Kadamtali", "Kafrul", "Kalabagan", "Kamrangirchar",
+      "Khilgaon", "Khilkhet", "Kotwali (Dhaka)", "Lalbagh", "Mirpur",
+      "Mohammadpur", "Motijheel", "Mugda", "New Market", "Pallabi", "Paltan",
+      "Ramna", "Rampura", "Rupnagar", "Sabujbagh", "Shah Ali", "Shahbagh",
+      "Shahjahanpur", "Sher-e-Bangla Nagar", "Shyampur", "Sutrapur", "Tejgaon",
+      "Tejgaon Industrial Area", "Turag", "Uttara East", "Uttara West",
+      "Uttarkhan", "Vatara", "Wari",
+    ],
+  },
+  {
+    districtId: 10, // Chattogram
+    startId: 546,
+    names: [
+      "Akbarshah", "Bakalia", "Bandar (Chattogram)", "Bayazid Bostami",
+      "Chandgaon", "Chawkbazar (Chattogram)", "Double Mooring", "EPZ",
+      "Halishahar", "Khulshi", "Kotwali (Chattogram)", "Pahartali",
+      "Panchlaish", "Patenga", "Sadarghat",
+    ],
+  },
+];
+
+for (const area of METRO_AREAS) {
+  const district = BANGLADESH_DIVISIONS.flatMap((d) => d.districts).find(
+    (d) => d.id === area.districtId,
+  );
+  if (!district) continue;
+  const metroCities = area.names.map((name, index) => ({
+    id: area.startId + index,
+    name,
+    code: null,
+    districtId: area.districtId,
+    isActive: true,
+    isMetro: true,
+  }));
+  // Metro areas first: most orders come from inside the city.
+  district.cities = [...metroCities, ...district.cities];
+}
+
 export const getStaticDivisions = () =>
   BANGLADESH_DIVISIONS.map(({ districts, ...division }) => division);
 

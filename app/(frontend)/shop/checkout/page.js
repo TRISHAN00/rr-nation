@@ -46,8 +46,11 @@ export default function ShopCheckoutPage() {
   const {
     shopItems, shopSubtotal, shopCouponDiscount, deliveryFee, shopTotal,
     handleDeleteCartItem, updateShopItemQuantity,
-    applyShopCoupon, removeShopCoupon, shopSummary,
+    applyShopCoupon, removeShopCoupon, shopSummary, fetchCart,
   } = useCart();
+
+  // ONLINE = pay now through the gateway; COD = cash on delivery.
+  const [paymentMethod, setPaymentMethod] = useState("ONLINE");
 
   const [agree, setAgree] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -122,6 +125,13 @@ export default function ShopCheckoutPage() {
       .catch((err) => console.error("Failed to load checkout summary:", err));
     return () => { active = false; };
   }, [selectedAddressId, selectedShippingMethodId, shopItems]);
+
+  // The backend drops a coupon that became unavailable after it was applied
+  // and says so; tell the customer instead of silently changing the total.
+  const couponNotice = summary?.couponNotice || shopSummary?.couponNotice || null;
+  useEffect(() => {
+    if (couponNotice) toast.warning(couponNotice);
+  }, [couponNotice]);
 
   const resetAddressForm = () => {
     setForm(emptyAddressForm);
@@ -201,9 +211,15 @@ export default function ShopCheckoutPage() {
     if (!isAuthenticated) return toast.error("Sign in to apply a coupon");
     if (!couponCode.trim()) return toast.error("Enter a coupon code");
     setCouponLoading(true);
-    const code = couponCode.trim();
-    try { await applyShopCoupon(code); toast.success("Coupon applied!"); setCouponCode(""); }
-    catch (err) { toast.error(err?.response?.data?.message || "Invalid coupon"); }
+    const code = couponCode.trim().toUpperCase();
+    try {
+      const res = await applyShopCoupon(code);
+      const saved = Number(res?.data?.discountAmount || 0);
+      toast.success(saved > 0 ? `Coupon applied! You saved ৳${saved.toLocaleString()}` : "Coupon applied!");
+      setCouponCode("");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Invalid coupon");
+    }
     finally { setCouponLoading(false); }
   };
 
@@ -233,29 +249,39 @@ export default function ShopCheckoutPage() {
       const response = await placeOrder({
         addressId: Number(selectedAddressId),
         shippingMethodId: Number(selectedShippingMethodId),
+        paymentMethod,
       });
       const orderData = response?.data;
-      if (orderData?.orderNumber) {
-        sessionStorage.setItem(
-          "lastShopOrder",
-          JSON.stringify({
-            orderNumber: orderData.orderNumber,
-            transactionId: orderData.transactionId,
-            amount: orderData.amount,
-          }),
-        );
+      if (!orderData?.orderNumber) {
+        throw new Error("The order could not be placed. Please try again.");
       }
+      sessionStorage.setItem(
+        "lastShopOrder",
+        JSON.stringify({
+          orderNumber: orderData.orderNumber,
+          transactionId: orderData.transactionId,
+          amount: orderData.amount,
+          paymentMethod: orderData.paymentMethod || paymentMethod,
+        }),
+      );
       const paymentUrl = orderData?.paymentUrl;
       if (paymentUrl) {
         toast.success("Redirecting to payment gateway...");
         window.location.replace(paymentUrl);
         return;
       }
-      toast.success("Order placed successfully!");
+      if (paymentMethod !== "COD") {
+        // Online payment chosen but the gateway gave no URL: don't claim success.
+        throw new Error("Payment gateway did not respond. Please try again.");
+      }
+      toast.success("Order placed! Pay in cash when it is delivered.");
+      await fetchCart?.();
       router.push("/shop/checkout/success");
     } catch (err) {
-      const message = err?.response?.data?.message;
+      const message = err?.response?.data?.message || err?.message;
       toast.error(Array.isArray(message) ? message.join(", ") : message || "Failed to place order");
+      // The backend may have dropped an unavailable coupon: show the new total.
+      fetchCart?.();
     } finally {
       setLoading(false);
     }
@@ -286,6 +312,11 @@ export default function ShopCheckoutPage() {
     shopSummary?.coupon?.code ||
     shopSummary?.coupon?.couponCode ||
     (typeof shopSummary?.coupon === "string" ? shopSummary.coupon : "");
+  // Only call a coupon "applied" when it actually reduces the total.
+  const hasAppliedCoupon =
+    Boolean(shopSummary?.coupon) &&
+    Number(totals.couponDiscount || shopCouponDiscount) > 0 &&
+    (summary ? Boolean(summary.coupon) : true);
 
   const inputClass =
     "w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a19a]/30 focus:border-[#00a19a]";
@@ -485,6 +516,39 @@ export default function ShopCheckoutPage() {
                   </div>
                 )}
 
+                {/* Payment Method */}
+                <div className="rounded-2xl border bg-white p-6 shadow-sm">
+                  <h2 className="text-xl font-bold text-[#001819] mb-1">Payment Method</h2>
+                  <p className="text-xs text-gray-500 mb-4">
+                    How you pay. This is separate from the shipping method, which sets the delivery charge and time.
+                  </p>
+                  <div className="space-y-3">
+                    {[
+                      { value: "ONLINE", title: "Pay Online", description: "Card, bKash, Nagad and more via SSLCommerz. Pay now to confirm the order." },
+                      { value: "COD", title: "Cash on Delivery", description: "No online payment. Pay in cash when the order is delivered." },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition-colors ${
+                          paymentMethod === option.value ? "border-[#00a19a] bg-[#00a19a]/5" : "border-gray-200"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={paymentMethod === option.value}
+                          onChange={() => setPaymentMethod(option.value)}
+                          className="h-4 w-4 accent-[#00a19a]"
+                        />
+                        <div className="flex-1">
+                          <p className="font-semibold text-[#001819]">{option.title}</p>
+                          <p className="text-xs text-gray-500">{option.description}</p>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Order Items */}
                 <div className="rounded-2xl border bg-white p-6 shadow-sm">
                   <h2 className="text-xl font-bold text-[#001819] mb-4">Order Items ({shopItems.length})</h2>
@@ -572,7 +636,7 @@ export default function ShopCheckoutPage() {
                   <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-sm text-gray-500">
                     Sign in to apply a coupon code.
                   </p>
-                ) : shopSummary?.coupon ? (
+                ) : hasAppliedCoupon ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                     <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
                       <Tag size={14} /> Applied{appliedShopCouponCode ? `: ${appliedShopCouponCode}` : ""}
@@ -594,7 +658,7 @@ export default function ShopCheckoutPage() {
                   <div className="flex gap-2">
                     <input
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -627,7 +691,11 @@ export default function ShopCheckoutPage() {
 
               <button onClick={handlePlaceOrder} disabled={!hasItems || !agree || loading}
                 className={`w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg flex items-center justify-center transition-all ${!hasItems || !agree || loading ? "bg-gray-300 cursor-not-allowed" : "bg-[#00a19a] hover:bg-[#008c86] active:scale-[0.98]"}`}>
-                {loading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processing...</> : `Place Order — ৳ ${displayTotal.toLocaleString()}`}
+                {loading
+                  ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processing...</>
+                  : paymentMethod === "COD"
+                    ? `Place Order (Cash on Delivery) — ৳ ${displayTotal.toLocaleString()}`
+                    : `Pay & Place Order — ৳ ${displayTotal.toLocaleString()}`}
               </button>
 
               <div className="flex items-center justify-center gap-1.5 text-xs text-gray-400">

@@ -159,6 +159,9 @@ export default function OrderDetailSheet({ isOpen, onOpenChange, orderNumber, on
               <Badge variant="outline" className={statusClass(order.paymentStatus)}>
                 Payment: {formatStatus(order.paymentStatus)}
               </Badge>
+              <Badge variant="outline" className={order.paymentMethod === "COD" ? "border-amber-300 bg-amber-50 text-amber-800" : ""}>
+                {order.paymentMethod === "COD" ? "Cash on Delivery" : "Online Payment"}
+              </Badge>
               {order.couponCode && <Badge variant="outline">Coupon: {order.couponCode}</Badge>}
             </div>
 
