@@ -1,9 +1,14 @@
 const BASE_URL = process.env.NEXT_PUBLIC_CMS_API_BASE_URL;
 
+// CMS content changes rarely. Caching it for a minute lets pages be served
+// from cache instead of waiting on the CMS on every single visit; edits in
+// the CMS appear on the site within a minute.
+const CMS_REVALIDATE_SECONDS = 60;
+
 export async function getApi(param) {
   const response = await fetch(
     `${BASE_URL}/api/get-req-data/sections?type=slug&value=${param}&get_section=yes&image=yes&post=yes&file=no&gallery=no`,
-    { cache: "no-store" }
+    { next: { revalidate: CMS_REVALIDATE_SECONDS } }
   );
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
@@ -14,7 +19,7 @@ export async function getApi(param) {
 export async function getChildApi(param) {
   const response = await fetch(
     `${BASE_URL}/api/get-req-data/child-pages?page_id=${param}&image=yes&post=yes&file=no&gallery=no&sections=yes`,
-    { cache: "no-store" }
+    { next: { revalidate: CMS_REVALIDATE_SECONDS } }
   );
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
@@ -24,8 +29,8 @@ export async function getChildApi(param) {
 
 export async function getSettingApi() {
   const response = await fetch(
+    // Runs in the browser; caching is set by the /api/cms route's headers.
     `/api/cms/get-req-data/settings-data`,
-    { cache: "no-store" }
   );
   if (!response.ok) {
     let message = `HTTP error! status: ${response.status}`;

@@ -15,7 +15,9 @@ export const getAllDashboardMembers = async (
       limit,
       adminApproval: adminApproval || undefined,
       memberType: memberType || undefined,
-      paymentStatus: paymentStatus || undefined,
+      // "" must be sent as-is: the backend defaults to "paid" when the
+      // param is missing, so omitting it would hide unpaid members under "All".
+      paymentStatus: paymentStatus ?? undefined,
       search: search || undefined,
     },
   });

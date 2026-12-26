@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
 import {
@@ -13,12 +12,12 @@ import {
   FileText,
   Loader2,
   ShoppingBag,
-  TrendingUp,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getDashboardOverview } from "@/services/admin/admin.overview.service";
 import { StatCard } from "../../StatCard";
+import DashboardAnalytics from "./DashboardAnalytics";
 
 const formatCurrency = (value) => `৳${Math.round(Number(value || 0)).toLocaleString()}`;
 
@@ -66,9 +65,9 @@ export default function DashboardOverview() {
       icon: <Calendar />,
     },
     {
-      title: "Total Orders",
+      title: "Event Orders",
       value: Number(overview?.totalOrders || 0).toLocaleString(),
-      change: "All shop orders",
+      change: "Paid event ticket orders",
       icon: <ShoppingBag />,
     },
     {
@@ -78,9 +77,9 @@ export default function DashboardOverview() {
       icon: <ClipboardList />,
     },
     {
-      title: "Total Revenue",
+      title: "Event Ticket Revenue",
       value: formatCurrency(overview?.totalRevenue),
-      change: "Gross platform revenue",
+      change: "All time · shop & membership in charts below",
       icon: <CreditCard />,
     },
   ];
@@ -113,30 +112,9 @@ export default function DashboardOverview() {
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="font-display text-lg">Overview Summary</CardTitle>
-                  <CardDescription>Live metrics from admin dashboard overview API</CardDescription>
-                </div>
-                <Badge variant="outline" className="gap-1">
-                  <TrendingUp className="h-3.5 w-3.5" /> Live
-                </Badge>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {stats.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-center justify-between rounded-lg border border-border p-4"
-                  >
-                    <span className="text-sm text-muted-foreground">{item.title}</span>
-                    <span className="font-semibold text-foreground">{item.value}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+          <DashboardAnalytics />
 
+          <div className="grid gap-6">
             <Card>
               <CardHeader>
                 <CardTitle className="font-display text-lg">Quick Actions</CardTitle>

@@ -3,8 +3,21 @@
 import InnerBanner from "@/app/components/common/InnerBanner";
 import { CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function CheckoutSuccessPage() {
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => {
+    try {
+      setOrder(JSON.parse(sessionStorage.getItem("lastShopOrder") || "null"));
+    } catch {
+      setOrder(null);
+    }
+  }, []);
+
+  const isCod = order?.paymentMethod === "COD";
+
   return (
     <>
       <InnerBanner title="Order Confirmed" />
@@ -14,9 +27,22 @@ export default function CheckoutSuccessPage() {
           <CheckCircle className="text-[#00a19a] mx-auto mb-6" size={72} />
           <h1 className="text-3xl font-bold text-[#001819] mb-3">Thank You!</h1>
           <p className="text-gray-600 mb-2">Your order has been placed successfully.</p>
-          <p className="text-gray-500 text-sm mb-8">
-            A confirmation email has been sent to your email address.
-          </p>
+          {order?.orderNumber && (
+            <p className="text-sm text-gray-500 mb-2">
+              Order number: <span className="font-semibold text-[#001819]">{order.orderNumber}</span>
+            </p>
+          )}
+          {isCod ? (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-8">
+              Cash on Delivery: please keep{" "}
+              <span className="font-bold">৳ {Number(order.amount || 0).toLocaleString()}</span> ready and pay
+              when your order is delivered.
+            </p>
+          ) : (
+            <p className="text-gray-500 text-sm mb-8">
+              A confirmation email has been sent to your email address.
+            </p>
+          )}
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

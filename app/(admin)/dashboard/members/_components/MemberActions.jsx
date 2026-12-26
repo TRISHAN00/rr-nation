@@ -56,8 +56,8 @@ export default function MemberActions({ setAdminApproval, setMemberType, setPaym
           </Select>
 
           {/* 4. Payment Status Select */}
-          <Select 
-            defaultValue="all"
+          <Select
+            defaultValue="paid"
             onValueChange={(value) => setPaymentStatus(value === "all" ? "" : value)}
           >
             <SelectTrigger className="h-10 w-40 bg-muted/20 border-muted">

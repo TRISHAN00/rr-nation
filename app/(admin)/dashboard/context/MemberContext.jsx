@@ -20,7 +20,8 @@ export default function MemberProvider({ children }) {
   const [totalItems, setTotalItems] = useState(0); // Added to track total for pagination
   const [adminApproval, setAdminApproval] = useState("");
   const [memberType, setMemberType] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState(""); // Added
+  // Default to paid: unpaid applications are not submissions yet. "" = all.
+  const [paymentStatus, setPaymentStatus] = useState("paid");
   const [refreshKey, setRefreshKey] = useState(0);
 
   const fetchMembers = useCallback(async () => {

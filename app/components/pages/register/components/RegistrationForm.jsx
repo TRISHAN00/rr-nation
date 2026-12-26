@@ -110,7 +110,7 @@ export default function RegistrationForm({ agree }) {
 
       setIsFormOpen(false);
       setIsPayOpen(true);
-      toast.success("Registration successful 🎉");
+      toast.success("Details saved. Complete the payment to submit your application.");
 
     } catch (error) {
       console.log("FULL ERROR DETAILS:", error);

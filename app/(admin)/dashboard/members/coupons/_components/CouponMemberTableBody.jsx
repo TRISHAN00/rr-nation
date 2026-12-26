@@ -114,7 +114,7 @@ export default function CouponMemberTableBody({
             <DeleteCouponDialog
                 open={deleteOpen}
                 setOpen={setDeleteOpen}
-                coupon={selectedCoupon}
+                couponId={selectedCoupon?.id}
                 onSuccess={onRefresh}
             />
         </>

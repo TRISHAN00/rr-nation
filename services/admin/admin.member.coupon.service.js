@@ -32,4 +32,5 @@ export const deleteMemberCoupon = async (couponId) => {
 // PATCH Active / Inactive Coupon
 export const toggleActiveInactive = async (couponId) => {
     const { data } = await api.patch(`/admin/member/coupon/active-deactive/${couponId}`)
+    return data;
 }

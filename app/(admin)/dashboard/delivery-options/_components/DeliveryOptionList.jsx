@@ -68,7 +68,7 @@ export default function DeliveryOptionList() {
   return (
     <>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Delivery Options</h2>
+        <div><h2 className="text-lg font-semibold">Product Delivery Info</h2><p className="text-xs text-muted-foreground max-w-xl">Information badges shown on a product page (e.g. &quot;Cash on Delivery available&quot;, &quot;Free delivery inside Dhaka&quot;). They do not change price or payment. Delivery charges are set in Shipping Methods; the customer picks Online or Cash on Delivery payment at checkout.</p></div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4 mr-1.5" /> Create Delivery Option
         </Button>

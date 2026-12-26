@@ -76,8 +76,8 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const apiValue = "home";
-  const homeData = await getApi(apiValue);
-  const blogs = await getBlogListApi();
+  // Fetch in parallel: these two do not depend on each other.
+  const [homeData, blogs] = await Promise.all([getApi(apiValue), getBlogListApi()]);
 
 
   const bannerData = homeData?.data?.sections?.find(

@@ -74,7 +74,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
       const result = await applyEventCoupon(eventCouponCode.trim());
       if (result.success) { toast.success(`Coupon applied! Saved ৳${result.amount}`); setEventCouponCode(""); }
       else toast.error("Coupon not recognized");
-    } catch (err) { toast.error(err?.response?.data?.message || "Invalid coupon"); }
+    } catch (err) { toast.error(err?.response?.data?.message || err?.message || "Invalid coupon"); }
     finally { setEventCouponLoading(false); }
   };
 
@@ -83,7 +83,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
     if (!shopCouponCode.trim()) return toast.error("Enter a coupon code");
     setShopCouponLoading(true);
     try { await applyShopCoupon(shopCouponCode.trim()); toast.success("Coupon applied!"); setShopCouponCode(""); }
-    catch (err) { toast.error(err?.response?.data?.message || "Invalid coupon"); }
+    catch (err) { toast.error(err?.response?.data?.message || err?.message || "Invalid coupon"); }
     finally { setShopCouponLoading(false); }
   };
 
@@ -235,7 +235,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
                   <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
                     Sign in to apply a coupon code.
                   </p>
-                ) : shopSummary?.coupon ? (
+                ) : shopSummary?.coupon && Number(shopCouponDiscount) > 0 ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                     <span className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
                       <Tag size={14} /> Applied{appliedShopCouponCode ? `: ${appliedShopCouponCode}` : ""}
@@ -257,7 +257,7 @@ export default function CartDetailModal({ open, onClose, cartData }) {
                   <div className="flex gap-2">
                     <input
                       value={shopCouponCode}
-                      onChange={(e) => setShopCouponCode(e.target.value)}
+                      onChange={(e) => setShopCouponCode(e.target.value.toUpperCase())}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
