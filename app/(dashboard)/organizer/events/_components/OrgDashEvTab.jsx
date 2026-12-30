@@ -3,8 +3,8 @@ import { CalendarClock, Monitor, Radio, Trophy } from "lucide-react";
 
 export default function OrgDashEvTab({ value = "", onValueChange }) {
   return (
-    <Tabs value={value} onValueChange={onValueChange} className="w-auto">
-      <TabsList>
+    <Tabs value={value} onValueChange={onValueChange} className="w-auto max-w-full">
+      <TabsList className="max-w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         <TabsTrigger value="">All</TabsTrigger>
         <TabsTrigger value="live" className="gap-1">
           <Radio className="h-3 w-3" />

@@ -50,9 +50,9 @@ export default function DashboardOrganizerEventsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center justify-between">
         <OrgDashEvSearch search={search} setSearch={setSearch} />
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-4">
           <OrgDashEvTab value={activeTab} onValueChange={handleTabChange} />
           <Button asChild>
             <Link href="/organizer/events/create">
@@ -69,7 +69,7 @@ export default function DashboardOrganizerEventsPage() {
         <>
           <OrgDashEventList events={events} onRefresh={fetchEvents} />
           {totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border bg-card px-4 py-4">
+            <div className="flex flex-col items-center justify-between gap-3 rounded-xl border bg-card px-4 py-4 sm:flex-row">
               <p className="text-xs text-muted-foreground">
                 Total <span className="font-bold text-foreground">{totalItems}</span> events
               </p>
@@ -83,7 +83,7 @@ export default function DashboardOrganizerEventsPage() {
                   <ChevronLeft className="h-4 w-4 mr-1" /> Previous
                 </Button>
                 <span className="text-xs font-medium">
-                  Page {page} of {totalPages} ({limit} per page)
+                  Page {page} of {totalPages}<span className="hidden sm:inline"> ({limit} per page)</span>
                 </span>
                 <Button
                   variant="outline"

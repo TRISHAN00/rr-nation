@@ -17,13 +17,13 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { useAuthContext } from "@/context/AuthContext";
 import { logoutUser } from "@/services/auth.service";
-import { Moon, Search, Sun, User } from "lucide-react";
+import { Menu, Moon, Search, Sun, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDashboardOrganizerEvents } from "../context/OrganizerEventContext";
 
-export function HeaderOrg() {
+export function HeaderOrg({ onMenuClick }) {
     const { theme, setTheme } = useTheme();
     const { user } = useAuthContext();
     const { setSearch } = useDashboardOrganizerEvents();
@@ -37,9 +37,20 @@ export function HeaderOrg() {
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-card px-3 md:px-6">
+            {/* Opens the sidebar drawer on small screens */}
+            <Button
+                variant="ghost"
+                size="icon"
+                onClick={onMenuClick}
+                className="shrink-0 lg:hidden"
+                aria-label="Open menu"
+            >
+                <Menu className="h-5 w-5" />
+            </Button>
+
             {/* Search */}
-            <div className="relative w-full max-w-md">
+            <div className="relative w-full min-w-0 max-w-md">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     value={searchInput}
@@ -51,7 +62,7 @@ export function HeaderOrg() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
                 <Button
                     variant="ghost"
                     size="icon"
@@ -68,14 +79,13 @@ export function HeaderOrg() {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="gap-2 px-2">
-                            {user?.image && (
-                                <Avatar className="h-8 w-8">
-                                    <AvatarImage src={user?.image} />
-                                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                                        AD
-                                    </AvatarFallback>
-                                </Avatar>
-                            )}
+                            {/* Name and email are hidden on phones, so an avatar must always show there. */}
+                            <Avatar className={user?.image ? "h-8 w-8" : "h-8 w-8 md:hidden"}>
+                                {user?.image && <AvatarImage src={user.image} />}
+                                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                                    <User className="h-4 w-4" />
+                                </AvatarFallback>
+                            </Avatar>
 
                             <div className="hidden flex-col items-start text-left md:flex">
                                 {user?.role?.title && (

@@ -9,7 +9,7 @@ export default function OrganizerCouponHeader({ eventId, onRefresh }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex justify-between items-center mb-4">
+    <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
       <h2 className="text-lg font-semibold">Coupons</h2>
 
       <Button className="flex gap-x-1" onClick={() => setOpen(true)}>
