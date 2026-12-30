@@ -16,18 +16,29 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { useAuthContext } from "@/context/AuthContext";
 import { logoutAdmin } from "@/services/admin/admin.auth.service";
-import { KeyRound, Moon, Search, Sun, User } from "lucide-react";
+import { KeyRound, Menu, Moon, Search, Sun, User } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "../context/ThemeContext";
 
-export function DashboardHeader() {
+export function DashboardHeader({ onMenuClick }) {
   const { theme, setTheme } = useTheme();
   const { isAuthenticated, user } = useAuthContext();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-card px-3 md:px-6">
+      {/* Opens the sidebar drawer on small screens */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onMenuClick}
+        className="shrink-0 lg:hidden"
+        aria-label="Open menu"
+      >
+        <Menu className="h-5 w-5" />
+      </Button>
+
       {/* Search */}
-      <div className="relative w-full max-w-md">
+      <div className="relative w-full min-w-0 max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search events, posts, team..."
@@ -36,7 +47,7 @@ export function DashboardHeader() {
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         {/* Theme Toggle */}
         <Button
           variant="ghost"

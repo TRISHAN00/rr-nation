@@ -146,7 +146,7 @@ export default function OrganizerEventForm({ event, mode = "create" }) {
       </CardHeader>
       <CardContent>
         <form className="space-y-5" onSubmit={handleSubmit}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Event Name *"><Input value={form.name} onChange={(e) => setField("name", e.target.value)} /></Field>
             <Field label="Organizer Name *"><Input value={form.organizerName} onChange={(e) => setField("organizerName", e.target.value)} /></Field>
             <Field label="Date *"><Input type="date" value={form.date} onChange={(e) => setField("date", e.target.value)} /></Field>

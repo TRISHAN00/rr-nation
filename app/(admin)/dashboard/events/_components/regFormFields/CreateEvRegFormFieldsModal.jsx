@@ -166,7 +166,7 @@ export default function CreateEvRegFormFieldsModal({ open, setOpen, onRefresh, e
               key={index}
               className="flex flex-col gap-4 border border-zinc-800 p-4 rounded-lg bg-zinc-900/50"
             >
-              <div className="grid md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-zinc-400">Identifier</label>
                   <Input
@@ -236,7 +236,7 @@ export default function CreateEvRegFormFieldsModal({ open, setOpen, onRefresh, e
               {/* Options UI - Triggered by Select, Radio, or Checkbox types */}
               {["select", "radio", "checkbox"].includes(field.type) && (
                 <div className="bg-zinc-950/50 p-4 rounded-md border border-dashed border-zinc-700 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium text-zinc-300">
                       {field.type === "select" ? "Dropdown Options" :
                         field.type === "radio" ? "Radio Buttons" : "Multiple Checkboxes"}
@@ -281,7 +281,7 @@ export default function CreateEvRegFormFieldsModal({ open, setOpen, onRefresh, e
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-3">
                 <div className="flex gap-6">
                   <div className="flex items-center space-x-2">
                     <Checkbox
@@ -315,7 +315,7 @@ export default function CreateEvRegFormFieldsModal({ open, setOpen, onRefresh, e
           ))}
         </div>
 
-        <div className="flex justify-between pt-4 border-t border-zinc-800">
+        <div className="flex flex-wrap justify-between gap-3 pt-4 border-t border-zinc-800">
           <Button variant="outline" className="border-zinc-700" onClick={addField}>
             <Plus className="h-4 w-4 mr-1" /> Add Another Field
           </Button>

@@ -130,7 +130,7 @@ export default function DashboardOrganizerPage() {
       <OrgList data={filteredOrganizers} loading={loading} onAction={handleAction} onView={handleView} />
 
       {totalItems > 0 && (
-        <div className="flex items-center justify-between px-4 py-4 border rounded-xl bg-card">
+        <div className="flex flex-col items-center justify-between gap-3 px-4 py-4 border rounded-xl bg-card sm:flex-row">
           <p className="text-xs text-muted-foreground">
             Total <span className="font-bold text-foreground">{totalItems}</span> organizers
           </p>

@@ -35,7 +35,7 @@ export function OrderListSkeleton({ fieldCout }) {
 
 export function OrderStatsSkeleton() {
   return (
-    <div className="grid gap-4 md:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {[...Array(4)].map((_, i) => (
         <div key={i} className="p-6 border rounded-xl bg-card space-y-3">
           <div className="flex justify-between">

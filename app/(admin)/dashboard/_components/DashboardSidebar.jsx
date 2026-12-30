@@ -17,7 +17,8 @@ import {
   Truck,
   User,
   ShieldCheck,
-  UserCheck
+  UserCheck,
+  X
 } from "lucide-react";
 import { useAuthContext } from "@/context/AuthContext";
 import { canAccessPath } from "@/lib/admin-access";
@@ -95,11 +96,20 @@ const visibleMenuItems = (access) =>
       item.children ? item.children.length > 0 : canAccessPath(access, item.path),
     );
 
-export function DashboardSidebar({ collapsed, onToggle }) {
+export function DashboardSidebar({ collapsed: collapsedProp, onToggle, mobileOpen, onMobileClose }) {
+  // The small-screen drawer always shows full labels.
+  const collapsed = collapsedProp && !mobileOpen;
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);
   const { adminAccess, accessReady } = useAuthContext() || {};
   const items = accessReady ? visibleMenuItems(adminAccess) : [];
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e) => e.key === "Escape" && onMobileClose();
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen, onMobileClose]);
 
   // Auto-open parent menu if a child path is active
   useEffect(() => {
@@ -111,14 +121,23 @@ export function DashboardSidebar({ collapsed, onToggle }) {
   }, [pathname]);
 
   return (
+    <>
+    {mobileOpen && (
+      <div
+        className="fixed inset-0 z-40 touch-none bg-black/50 lg:hidden"
+        onClick={onMobileClose}
+        aria-hidden
+      />
+    )}
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-sidebar transition-all duration-300 border-r border-sidebar-border",
-        collapsed ? "w-16" : "w-64"
+        "fixed left-0 top-0 z-50 flex h-dvh max-w-[85vw] flex-col bg-sidebar lg:visible lg:z-40 lg:translate-x-0 transition-all duration-300 border-r border-sidebar-border",
+        collapsed ? "w-16" : "w-64",
+        mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
       )}
     >
       {/* Logo Section */}
-      <div className="flex h-auto py-2 items-center justify-between border-b border-sidebar-border px-4">
+      <div className="flex h-auto shrink-0 py-2 items-center justify-between border-b border-sidebar-border px-4">
         {!collapsed ? (
           <div className="flex items-center gap-2">
             <Logo/>
@@ -135,10 +154,22 @@ export function DashboardSidebar({ collapsed, onToggle }) {
             />
           </Link>
         )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onMobileClose}
+          className="lg:hidden"
+          aria-label="Close menu"
+        >
+          <X className="h-5 w-5" />
+        </Button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex flex-col gap-1 p-3 overflow-y-auto h-[calc(100vh-64px)] scrollbar-hide">
+      <nav
+        onClick={(e) => e.target.closest("a") && onMobileClose()}
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3 scrollbar-hide"
+      >
         {items.map((item) => {
           const hasChildren = item.children?.length > 0;
           const isActive = pathname === item.path || (hasChildren && item.children.some(c => c.path === pathname));
@@ -214,7 +245,7 @@ export function DashboardSidebar({ collapsed, onToggle }) {
       </nav>
 
       {/* View Website Link */}
-      <div className="absolute bottom-12 left-0 right-0 px-3">
+      <div className="shrink-0 px-3 py-3 lg:pb-12">
         <a
           href="https://runrisenation.com"
           target="_blank"
@@ -235,7 +266,7 @@ export function DashboardSidebar({ collapsed, onToggle }) {
         variant="ghost"
         size="icon"
         onClick={onToggle}
-        className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-sidebar-border bg-sidebar shadow-sm hover:bg-sidebar-accent"
+        className="absolute hidden lg:inline-flex -right-3 top-20 h-6 w-6 rounded-full border border-sidebar-border bg-sidebar shadow-sm hover:bg-sidebar-accent"
       >
         {collapsed ? (
           <ChevronRight className="h-3 w-3" />
@@ -244,5 +275,6 @@ export function DashboardSidebar({ collapsed, onToggle }) {
         )}
       </Button>
     </aside>
+    </>
   );
 }

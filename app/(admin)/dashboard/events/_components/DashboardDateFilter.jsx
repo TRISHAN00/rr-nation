@@ -7,13 +7,13 @@ import { CalendarIcon, X } from "lucide-react";
 
 export function DashboardDateFilter({ date, setDate }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex w-full items-center gap-2 sm:w-auto">
       <Popover>
         <PopoverTrigger asChild>
           <Button
             variant={"outline"}
             className={cn(
-              "w-[240px] justify-start text-left font-normal",
+              "min-w-0 flex-1 sm:w-[240px] sm:flex-none justify-start text-left font-normal",
               !date && "text-muted-foreground"
             )}
           >

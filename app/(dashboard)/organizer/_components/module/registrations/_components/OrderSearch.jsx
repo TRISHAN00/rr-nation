@@ -44,7 +44,7 @@ export default function OrderSearch({
   };
 
   return (
-    <div className="flex sticky top-20 flex-col gap-4 p-4 rounded-xl border bg-card z-10 shadow-sm lg:flex-row lg:items-center">
+    <div className="flex flex-col lg:sticky lg:top-20 gap-4 p-4 rounded-xl border bg-card z-10 shadow-sm lg:flex-row lg:items-center">
       
       {/* 1. Search Section - Grows to fill space */}
       <div className="relative flex-1">
@@ -66,8 +66,8 @@ export default function OrderSearch({
         {/* Event Filter */}
         <div className="flex-1 sm:flex-initial min-w-[200px]">
           <Select value={selectedEventId} onValueChange={handleEventChange}>
-            <SelectTrigger className="h-11 bg-background border-muted-foreground/20">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <SelectTrigger className="h-11 w-full sm:w-fit sm:max-w-xs bg-background border-muted-foreground/20">
+              <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
                 <Calendar className="h-4 w-4" />
                 <SelectValue placeholder="Event" />
               </div>

@@ -63,7 +63,7 @@ export default function DashboardEventTab({
   const setters = { setEventStage, setEventType, setAdminApproval, setIsRunRiseNation };
 
   return (
-    <div className="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 w-full gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {filterConfig.map(({ key, label, options }) => {
         const setter = setters[`set${key.charAt(0).toUpperCase()}${key.slice(1)}`];
         return (

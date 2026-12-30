@@ -59,7 +59,7 @@ export default function ShopCouponsPage() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold">Shop Coupons</h1>
           <p className="text-sm text-muted-foreground">Manage e-commerce discount coupons</p>
@@ -94,7 +94,7 @@ export default function ShopCouponsPage() {
 
       {/* Pagination */}
       {totalItems > 0 && (
-        <div className="flex items-center justify-between px-4 py-4 border rounded-xl bg-card">
+        <div className="flex flex-col items-center justify-between gap-3 px-4 py-4 border rounded-xl bg-card sm:flex-row">
           <p className="text-xs text-muted-foreground">
             Total <span className="font-bold text-foreground">{totalItems}</span> coupons
           </p>

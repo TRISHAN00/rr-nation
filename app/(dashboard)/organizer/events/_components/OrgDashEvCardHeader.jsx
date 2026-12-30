@@ -43,8 +43,8 @@ export default function OrgDashEvCardHeader({
 
   return (
     <CardHeader className="pb-3">
-      <div className="flex items-start justify-between">
-        <div className="flex-1 space-y-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-2">
           <OrgDashEvBadges
             TypeIcon={TypeIcon}
             typeConfig={typeConfig}
@@ -53,7 +53,7 @@ export default function OrgDashEvCardHeader({
           <CardTitle className="font-display text-xl">{event.name}</CardTitle>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-end sm:self-auto">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-1">
               {expandedEvent === event.id ? (

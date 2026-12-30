@@ -223,7 +223,7 @@ export default function ServicesPage() {
       </div>
 
       {/* Services Grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {filteredServices.map((service) => (
           <Card
             key={service.id}

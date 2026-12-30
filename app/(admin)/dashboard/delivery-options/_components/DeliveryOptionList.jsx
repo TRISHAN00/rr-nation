@@ -68,7 +68,7 @@ export default function DeliveryOptionList() {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center mb-4">
         <div><h2 className="text-lg font-semibold">Product Delivery Info</h2><p className="text-xs text-muted-foreground max-w-xl">Information badges shown on a product page (e.g. &quot;Cash on Delivery available&quot;, &quot;Free delivery inside Dhaka&quot;). They do not change price or payment. Delivery charges are set in Shipping Methods; the customer picks Online or Cash on Delivery payment at checkout.</p></div>
         <Can permission="delivery_options.create">
         <Button onClick={() => setCreateOpen(true)}>
@@ -174,7 +174,7 @@ export default function DeliveryOptionList() {
       </Card>
 
       {totalItems > 0 && (
-        <div className="flex items-center justify-between px-4 py-4 border rounded-xl bg-card my-4">
+        <div className="flex flex-col items-center justify-between gap-3 px-4 py-4 border rounded-xl bg-card sm:flex-row my-4">
           <p className="text-xs text-muted-foreground">
             Total <span className="font-bold text-foreground">{totalItems}</span> delivery options
           </p>

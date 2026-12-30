@@ -47,7 +47,7 @@ export default function OrganizerEventDetailPage() {
 
       <Card>
         <CardHeader><CardTitle className="text-base">Event Details</CardTitle></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 text-sm">
           <Info label="Date" value={event.date ? new Date(event.date).toLocaleDateString() : "-"} />
           <Info label="Time" value={event.time} />
           <Info label="Address" value={event.address} />
@@ -62,7 +62,7 @@ export default function OrganizerEventDetailPage() {
 
       <Card>
         <CardHeader><CardTitle className="text-base">Description</CardTitle></CardHeader>
-        <CardContent className="text-sm whitespace-pre-wrap">{event.description || "-"}</CardContent>
+        <CardContent className="text-sm break-words whitespace-pre-wrap">{event.description || "-"}</CardContent>
       </Card>
 
       <OrganizerTicketList eventId={event.id} />

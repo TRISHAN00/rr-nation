@@ -65,9 +65,9 @@ export default function RoleFormDialog({ open, onOpenChange, mode, role, catalog
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:min-h-0 sm:flex-1">
           {!readOnly && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="role-name" className="mb-2">Name</Label>
                 <Input
@@ -94,12 +94,12 @@ export default function RoleFormDialog({ open, onOpenChange, mode, role, catalog
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               {permissions.length} of {allKeys.length} permissions · {areasCovered} area{areasCovered === 1 ? "" : "s"}
             </p>
             {!readOnly && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" onClick={() => setPermissions(normalizePermissions(allKeys, catalogue?.areas))}>
                   Select all
                 </Button>
@@ -113,7 +113,7 @@ export default function RoleFormDialog({ open, onOpenChange, mode, role, catalog
             )}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="sm:min-h-0 sm:flex-1 sm:overflow-y-auto">
             <PermissionMatrix
               catalogue={catalogue}
               value={permissions}

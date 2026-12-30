@@ -135,7 +135,9 @@ export function StackedBarChart({ data, series, format = formatTaka, height = 22
   };
 
   return (
-    <div className="relative">
+    // Phones scroll the chart sideways: squeezed to fit, its labels are unreadable.
+    <div className="max-sm:overflow-x-auto">
+    <div className="relative max-sm:min-w-[520px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Bar chart">
         {ticks.map((t) => (
           <g key={t}>
@@ -179,7 +181,7 @@ export function StackedBarChart({ data, series, format = formatTaka, height = 22
       {hover !== null && (
         <div
           className="pointer-events-none absolute top-1 z-10 min-w-36 -translate-x-1/2 rounded-md border bg-popover px-3 py-2 text-xs shadow-md"
-          style={{ left: `${((pad.left + band * hover + band / 2) / W) * 100}%` }}
+          style={{ left: `clamp(6rem, ${((pad.left + band * hover + band / 2) / W) * 100}%, calc(100% - 6rem))` }}
         >
           <p className="mb-1 font-semibold text-foreground">{data[hover].label}</p>
           {series.map((s) => (
@@ -199,6 +201,7 @@ export function StackedBarChart({ data, series, format = formatTaka, height = 22
           )}
         </div>
       )}
+    </div>
     </div>
   );
 }
@@ -231,7 +234,7 @@ export function DonutChart({ items, format = formatCount, centerLabel = "Total" 
   const shown = hover !== null ? arcs[hover] : null;
 
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
+    <div className="flex flex-col items-center gap-4 sm:flex-row xl:flex-col 2xl:flex-row">
       <svg viewBox="0 0 180 180" className="h-44 w-44 shrink-0" role="img" aria-label="Donut chart">
         {total === 0 ? (
           <circle cx={C} cy={C} r={(R + r) / 2} fill="none" stroke="var(--viz-grid)" strokeWidth={R - r} />
@@ -258,7 +261,7 @@ export function DonutChart({ items, format = formatCount, centerLabel = "Total" 
           {shown ? shown.item.label : centerLabel}
         </text>
       </svg>
-      <ul className="w-full space-y-1.5 text-sm">
+      <ul className="w-full min-w-0 space-y-1.5 text-sm">
         {arcs.map((a, i) => (
           <li
             key={a.item.label}

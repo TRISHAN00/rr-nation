@@ -96,7 +96,7 @@ export default function OrganizerDashboard() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {stats.map((item) => (
             <StatCard
               key={item.title}
@@ -111,7 +111,7 @@ export default function OrganizerDashboard() {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
           <div>
             <CardTitle className="font-display text-lg">Recent Events</CardTitle>
             <CardDescription>Manage your upcoming and past events</CardDescription>
@@ -140,9 +140,9 @@ export default function OrganizerDashboard() {
                   <Link
                     key={event.id}
                     href={`/organizer/events/${event.id}`}
-                    className="flex items-center justify-between rounded-lg border border-border p-4 transition-colors hover:bg-muted/50"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border p-4 transition-colors hover:bg-muted/50"
                   >
-                    <div className="flex flex-col gap-1">
+                    <div className="flex min-w-0 flex-col gap-1">
                       <span className="font-medium text-card-foreground">
                         {event.name || "Untitled event"}
                       </span>

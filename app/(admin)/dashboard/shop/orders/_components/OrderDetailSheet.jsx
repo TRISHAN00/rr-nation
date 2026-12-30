@@ -62,7 +62,7 @@ function SectionTitle({ children }) {
 
 function InfoCard({ title, children }) {
   return (
-    <div className="rounded-lg border border-border bg-muted/30 p-4">
+    <div className="min-w-0 break-words rounded-lg border border-border bg-muted/30 p-4">
       <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
         {title}
       </p>
@@ -175,7 +175,7 @@ export default function OrderDetailSheet({ isOpen, onOpenChange, orderNumber, on
 
             <section className="space-y-3">
               <SectionTitle>Customer &amp; Delivery</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoCard title="Customer">
                   <p className="font-semibold">
                     {[user.firstName, user.lastName].filter(Boolean).join(" ") || "—"}

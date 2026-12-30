@@ -13,11 +13,11 @@ export default function MemberActions({ setAdminApproval, setMemberType, setPaym
   return (
     <div className="p-4 bg-card border rounded-xl space-y-4 my-4">
       {/* Filter Grid */}
-      <div className="flex justify-between w-full gap-x-4">
+      <div className="flex flex-col justify-between w-full gap-3 lg:flex-row lg:gap-4">
         {/* 1. Search Box */}
         <MemberSearch />
 
-        <div className="flex gap-x-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex">
           {/* 2. Admin Approval Select */}
           <Select
             defaultValue="all"
@@ -25,7 +25,7 @@ export default function MemberActions({ setAdminApproval, setMemberType, setPaym
               setAdminApproval(value === "all" ? "" : value)
             }
           >
-            <SelectTrigger className="h-10 w-40 bg-muted/20 border-muted">
+            <SelectTrigger className="h-10 w-full lg:w-40 bg-muted/20 border-muted">
               <SelectValue placeholder="Approval Status" />
             </SelectTrigger>
             <SelectContent>
@@ -43,7 +43,7 @@ export default function MemberActions({ setAdminApproval, setMemberType, setPaym
               setMemberType(value === "all" ? "" : value)
             }
           >
-            <SelectTrigger className="h-10 w-40 bg-muted/20 border-muted">
+            <SelectTrigger className="h-10 w-full lg:w-40 bg-muted/20 border-muted">
               <SelectValue placeholder="Member Type" />
             </SelectTrigger>
             <SelectContent>
@@ -60,7 +60,7 @@ export default function MemberActions({ setAdminApproval, setMemberType, setPaym
             defaultValue="paid"
             onValueChange={(value) => setPaymentStatus(value === "all" ? "" : value)}
           >
-            <SelectTrigger className="h-10 w-40 bg-muted/20 border-muted">
+            <SelectTrigger className="h-10 w-full lg:w-40 bg-muted/20 border-muted">
               <SelectValue placeholder="Payment Status" />
             </SelectTrigger>
             <SelectContent>

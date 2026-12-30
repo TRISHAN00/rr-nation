@@ -190,7 +190,7 @@ export default function TeamPage() {
       </div>
 
       {/* Team Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filteredTeam.map((member) => (
           <Card key={member.id} className="transition-all hover:shadow-md">
             <CardContent className="pt-6">

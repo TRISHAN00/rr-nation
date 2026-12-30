@@ -92,7 +92,7 @@ export default function AdminFormDialog({ open, onOpenChange, admin, isSelf, rol
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="admin-first" className="mb-2">First name</Label>
               <Input id="admin-first" value={form.firstName} onChange={(e) => set("firstName", e.target.value)} required />
@@ -140,7 +140,7 @@ export default function AdminFormDialog({ open, onOpenChange, admin, isSelf, rol
               </button>
             </div>
             {passwordNeeded && (
-              <ul className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
+              <ul className="mt-2 grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
                 {passwordRules.map((rule) => (
                   <li key={rule.label} className={`flex items-center gap-1.5 ${rule.ok ? "text-foreground" : "text-muted-foreground"}`}>
                     {rule.ok ? <Check className="h-3.5 w-3.5 text-brand" /> : <X className="h-3.5 w-3.5" />}
@@ -161,7 +161,7 @@ export default function AdminFormDialog({ open, onOpenChange, admin, isSelf, rol
             <p className="mb-3 text-xs text-muted-foreground">
               The admin gets every permission of every role ticked here. Manage roles on the Roles &amp; Permissions page.
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {roles.map((role) => {
                 const checked = form.roleIds.includes(role.id);
                 const locked = isSelf && role.id === superRole?.id && checked;

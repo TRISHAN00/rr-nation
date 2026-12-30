@@ -9,7 +9,7 @@ export function StatCard({
 }) {
   return (
     <Card className="stat-card-shadow transition-shadow hover:stat-card-shadow-hover">
-      <CardContent className="p-6">
+      <CardContent className="px-4 sm:p-6">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground">

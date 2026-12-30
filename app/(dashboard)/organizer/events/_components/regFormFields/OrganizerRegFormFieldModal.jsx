@@ -245,7 +245,7 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
 
               {OPTION_TYPES.includes(row.type) && (
                 <div className="bg-background/60 p-4 rounded-md border border-dashed space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium">Options</span>
                     <Button variant="outline" size="sm" type="button" onClick={() => addOption(index)}>
                       <Plus className="h-4 w-4 mr-1" /> Add Option
@@ -283,7 +283,7 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                 <div className="flex gap-6">
                   <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={!!row.required} onCheckedChange={(v) => setRow(index, "required", !!v)} />
@@ -310,7 +310,7 @@ export default function OrganizerRegFormFieldModal({ open, setOpen, eventId, fie
           ))}
         </div>
 
-        <div className="flex justify-between pt-4 border-t">
+        <div className="flex flex-wrap justify-between gap-3 pt-4 border-t">
           {!isEdit ? (
             <Button variant="outline" onClick={addRow}>
               <Plus className="h-4 w-4 mr-1" /> Add Another Field

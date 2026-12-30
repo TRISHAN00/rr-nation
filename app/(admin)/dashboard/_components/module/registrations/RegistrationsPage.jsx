@@ -174,7 +174,7 @@ export default function RegistrationsPage() {
   };
 
   return (
-    <div className="p-6 space-y-6 animate-in fade-in duration-500 bg-background text-foreground">
+    <div className="space-y-6 md:p-6 animate-in fade-in duration-500 bg-background text-foreground">
       <OrderHeader
         handleExportCSV={handleExportCSV}
         title={"Order History"}

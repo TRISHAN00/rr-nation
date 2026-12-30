@@ -71,7 +71,7 @@ export default function CreateShippingMethodModal({ open, setOpen, onRefresh }) 
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Add Shipping Method</DialogTitle></DialogHeader>
         <div className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Name *</Label>
               <Input placeholder="Normal Delivery" value={form.name} onChange={(e) => handleChange("name", e.target.value)} />
@@ -85,7 +85,7 @@ export default function CreateShippingMethodModal({ open, setOpen, onRefresh }) 
             <Label>Description</Label>
             <Textarea rows={2} placeholder="Delivered by RunRise Nation" value={form.description} onChange={(e) => handleChange("description", e.target.value)} />
           </div>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label>Shipping Charge (৳) *</Label>
               <Input type="number" placeholder="60" value={form.baseFee} onChange={(e) => handleChange("baseFee", e.target.value)} />
@@ -99,7 +99,7 @@ export default function CreateShippingMethodModal({ open, setOpen, onRefresh }) 
               <Input type="number" placeholder="1" value={form.sortOrder} onChange={(e) => handleChange("sortOrder", e.target.value)} />
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Est. Delivery Days</Label>
               <Input type="number" placeholder="5" value={form.estimatedDeliveryDays} onChange={(e) => handleChange("estimatedDeliveryDays", e.target.value)} />

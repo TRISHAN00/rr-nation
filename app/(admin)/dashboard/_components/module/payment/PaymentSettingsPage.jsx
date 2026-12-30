@@ -92,7 +92,7 @@ export default function PaymentSettingsPage() {
       {/* Test Mode Alert */}
       <Alert className={testMode ? "border-warning bg-warning/10" : "border-success bg-success/10"}>
         <AlertCircle className={`h-4 w-4 ${testMode ? "text-warning" : "text-success"}`} />
-        <AlertDescription className="flex items-center justify-between">
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
           <span>
             {testMode
               ? "Test mode is enabled. No real payments will be processed."
@@ -112,7 +112,7 @@ export default function PaymentSettingsPage() {
       </Alert>
 
       {/* Quick Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
@@ -174,7 +174,7 @@ export default function PaymentSettingsPage() {
           <TabsContent key={gateway.id} value={gateway.id} className="mt-4">
             <Card>
               <CardHeader>
-                <div className="flex items-start justify-between">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className={`p-3 rounded-lg ${gateway.color} text-white text-2xl`}>
                       {gateway.logo}
@@ -217,7 +217,7 @@ export default function PaymentSettingsPage() {
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
                       <Button variant="outline" size="sm" asChild>
                         <a href={gateway.docsUrl} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="h-4 w-4 mr-2" />
@@ -250,7 +250,7 @@ export default function PaymentSettingsPage() {
           <CardDescription>Configure default payment behavior</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="currency">Currency</Label>
               <Input id="currency" defaultValue="BDT" disabled />
@@ -260,7 +260,7 @@ export default function PaymentSettingsPage() {
               <Input id="success-url" placeholder="https://yoursite.com/payment-success" />
             </div>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="fail-url">Failure Redirect URL</Label>
               <Input id="fail-url" placeholder="https://yoursite.com/payment-failed" />

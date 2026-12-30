@@ -129,7 +129,7 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
       <CardContent className="pt-6">
         <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Row 1: Name and Organizer */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="name">Event Name *</Label>
               <Input
@@ -162,8 +162,8 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
           </div>
 
           {/* Email Template Container with Tab Controls */}
-          <div className="grid gap-2 border rounded-lg p-4 bg-muted/5">
-            <div className="flex items-center justify-between pb-2 border-b">
+          <div className="grid grid-cols-1 gap-2 border rounded-lg p-3 sm:p-4 bg-muted/5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
               <Label className="text-base font-semibold">Email Template (Pure HTML)</Label>
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-[220px]">
                 <TabsList className="grid w-full grid-cols-2 h-9">
@@ -197,7 +197,7 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
               <TabsContent value="preview" className="m-0">
                 {form.emailTemplate ? (
                   <div 
-                    className="prose prose-sm dark:prose-invert max-w-none min-h-[200px] p-4 bg-background border rounded-md overflow-y-auto"
+                    className="prose prose-sm dark:prose-invert max-w-none min-h-[200px] p-4 bg-background border rounded-md overflow-auto"
                     dangerouslySetInnerHTML={{ __html: form.emailTemplate }}
                   />
                 ) : (
@@ -322,7 +322,7 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
           </div>
 
           {/* Row 5: Images */}
-          <div className="grid grid-cols-2 gap-4 border-t pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t pt-4">
             <div className="grid gap-2">
               <Label>Banner Image</Label>
               <Input
@@ -344,7 +344,7 @@ export default function EventInfoForm({ eventId, onEventCreated, event }) {
           </div>
 
           <div className="flex justify-end pt-4 border-t">
-            <Button type="submit" disabled={loading} className="min-w-[150px]">
+            <Button type="submit" disabled={loading} className="w-full sm:w-auto sm:min-w-[150px]">
               {loading ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Working...</>
               ) : isEditMode ? (

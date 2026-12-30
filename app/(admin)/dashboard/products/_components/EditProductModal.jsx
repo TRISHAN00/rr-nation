@@ -325,14 +325,14 @@ export default function EditProductModal({ open, setOpen, product, onRefresh }) 
 
           {/* Product Images */}
           <div className="border-t pt-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold">Product Images</h3>
                 <p className="text-xs text-muted-foreground">
                   Upload single or multiple images for this product.
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   ref={singleImageRef}
                   type="file"
@@ -403,7 +403,7 @@ export default function EditProductModal({ open, setOpen, product, onRefresh }) 
                           </span>
                         )}
                       </div>
-                      <div className="p-2 flex items-center justify-between gap-1">
+                      <div className="p-2 flex flex-wrap items-center justify-between gap-1">
                         <div className="flex gap-1">
                           <Button
                             type="button"
@@ -471,7 +471,7 @@ export default function EditProductModal({ open, setOpen, product, onRefresh }) 
 
           {/* Delivery Options */}
           <div className="border-t pt-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold flex items-center gap-2">
                   <Truck className="h-4 w-4" /> Delivery Options

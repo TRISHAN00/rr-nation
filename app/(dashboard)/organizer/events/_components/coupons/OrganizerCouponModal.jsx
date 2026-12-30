@@ -191,7 +191,7 @@ export default function OrganizerCouponModal({ open, setOpen, eventId, coupon, o
           ))}
         </div>
 
-        <div className="flex justify-between pt-4 border-t">
+        <div className="flex flex-wrap justify-between gap-3 pt-4 border-t">
           {!isEdit ? (
             <Button variant="outline" onClick={addRow}>
               <Plus className="h-4 w-4 mr-1" /> Add More

@@ -99,7 +99,7 @@ export default function DashboardOverview() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
             {stats.map((item) => (
               <StatCard
                 key={item.title}

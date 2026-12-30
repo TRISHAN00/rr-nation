@@ -21,7 +21,7 @@ export default function EventFilters({
       </div>
 
       <Tabs value={filterType} onValueChange={setFilterType}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="live"><Radio className="h-3 w-3" /> Live</TabsTrigger>
           <TabsTrigger value="virtual"><Monitor className="h-3 w-3" /> Virtual</TabsTrigger>

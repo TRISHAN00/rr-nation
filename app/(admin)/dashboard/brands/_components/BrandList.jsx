@@ -65,7 +65,7 @@ export default function BrandList() {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
         <div>
           <h2 className="text-lg font-semibold">Brands</h2>
           <p className="text-sm text-muted-foreground">Manage e-commerce brands</p>
@@ -148,7 +148,7 @@ export default function BrandList() {
       </Card>
 
       {totalItems > 0 && (
-        <div className="flex items-center justify-between px-4 py-4 border rounded-xl bg-card my-4">
+        <div className="flex flex-col items-center justify-between gap-3 px-4 py-4 border rounded-xl bg-card sm:flex-row my-4">
           <p className="text-xs text-muted-foreground">
             Total <span className="font-bold text-foreground">{totalItems}</span> brands
           </p>

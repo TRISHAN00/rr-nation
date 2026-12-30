@@ -93,7 +93,7 @@ export default function RefundPolicyPage() {
 
           <Separator />
 
-          <section className="bg-slate-50 p-6 rounded-lg border border-slate-100">
+          <section className="bg-slate-50 p-4 sm:p-6 rounded-lg border border-slate-100 wrap-anywhere">
             <h2 className="text-xl font-semibold mb-4 text-slate-800">
               Contact Information
             </h2>

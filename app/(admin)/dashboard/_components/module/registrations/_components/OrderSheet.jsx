@@ -61,7 +61,7 @@ export default function OrderSheet({ selectedReg, onBibUpdate }) {
   };
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="p-4 space-y-8 sm:p-6">
       {/* Section 1: Buyer Information (The Account Holder) */}
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-primary">

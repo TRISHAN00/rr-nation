@@ -126,14 +126,14 @@ export default function DashboardAnalytics() {
       <VizStyles />
       {header}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile label={`Total revenue ${data.year}`} value={formatTaka(data.totals.revenue)} hint="Events + membership + shop" />
         <Tile label="Event revenue" value={formatTaka(data.totals.eventRevenue)} hint="Completed ticket payments" />
         <Tile label="Membership revenue" value={formatTaka(data.totals.membershipRevenue)} hint="Paid registration fees" />
         <Tile label="Shop revenue" value={formatTaka(data.totals.shopRevenue)} hint="Paid online + COD collected" />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
           title={`Monthly revenue, ${data.year}`}
@@ -160,7 +160,7 @@ export default function DashboardAnalytics() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
           title={`Event-wise revenue, ${data.year}`}
@@ -186,7 +186,7 @@ export default function DashboardAnalytics() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard
           title={`New paid members per month, ${data.year}`}
           table={{ columns: ["Month", "Paid members"], rows: memberMonthly.map((m) => [m.label, formatCount(m.paid)]) }}
@@ -202,7 +202,7 @@ export default function DashboardAnalytics() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-5 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
             <div>

@@ -122,7 +122,7 @@ export default function CreateEventTicketModal({ open, setOpen, onTickets, event
           {tickets.map((ticket, index) => (
             <div
               key={index}
-              className="grid md:grid-cols-6 gap-3 border p-3 rounded-lg bg-muted/30 items-end"
+              className="grid grid-cols-1 md:grid-cols-6 gap-3 border p-3 rounded-lg bg-muted/30 items-end"
             >
               {/* Name */}
               <div className="space-y-1">
@@ -198,7 +198,7 @@ export default function CreateEventTicketModal({ open, setOpen, onTickets, event
         </div>
 
         {/* Footer Actions */}
-        <div className="flex justify-between pt-4 border-t">
+        <div className="flex flex-wrap justify-between gap-3 pt-4 border-t">
           <Button variant="outline" onClick={addTicket}>
             <Plus className="h-4 w-4 mr-1" /> Add More Tickets
           </Button>
