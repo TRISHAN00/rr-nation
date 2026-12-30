@@ -114,7 +114,7 @@ export default function ShopDashboardPage() {
       <VizStyles />
       {header}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Tile label={`Shop revenue ${data.year}`} value={formatTaka(data.yearRevenue)} hint="Paid online + COD collected" />
         <Tile label="Orders placed" value={formatCount(data.yearOrders)} hint="Excludes unpaid & cancelled" />
         <Tile label="Average order" value={formatTaka(data.averageOrderValue)} />
@@ -122,7 +122,7 @@ export default function ShopDashboardPage() {
         <Tile label="COD cash to collect" value={formatTaka(data.codCashPending)} hint="Cash on delivery not yet delivered" />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
           title={`Monthly sales, ${data.year}`}
@@ -150,7 +150,7 @@ export default function ShopDashboardPage() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <ChartCard
           title="Orders by status"
           description={`${data.year}`}
@@ -207,7 +207,7 @@ export default function ShopDashboardPage() {
         </div>
         {data.recentOrders.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="text-xs text-muted-foreground">
                 <tr className="text-left">
                   <th className="py-2 pr-3 font-medium">Order</th>

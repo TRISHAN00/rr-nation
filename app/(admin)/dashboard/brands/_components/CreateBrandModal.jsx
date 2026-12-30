@@ -124,7 +124,7 @@ export default function CreateBrandModal({ open, setOpen, onRefresh }) {
             )}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1">
               <Label>Name</Label>
               <Input placeholder="Brand name" value={form.name} onChange={(e) => handleChange("name", e.target.value)} />

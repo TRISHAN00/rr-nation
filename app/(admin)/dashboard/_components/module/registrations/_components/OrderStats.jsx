@@ -22,7 +22,7 @@ export default function OrderStats({ stats }) {
   return (
     <div className="space-y-6">
       {/* Upper Grid: Top-level Dynamic Summary Statistics */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Participants Card */}
         <StatCard
           icon={<Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
@@ -57,7 +57,7 @@ export default function OrderStats({ stats }) {
           <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
             Revenue Breakout by Category
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {stats.packageRevenue.map((pkg) => (
               <div 
                 key={pkg.packageId} 

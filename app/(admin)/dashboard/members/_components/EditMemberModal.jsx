@@ -234,7 +234,7 @@ export default function EditMemberModal({ open, setOpen, member, onRefresh }) {
           {/* Personal Info */}
           <div>
             <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Personal Information</h4>
-            <div className="grid md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <Label>Full Name</Label>
                 <Input
@@ -373,7 +373,7 @@ export default function EditMemberModal({ open, setOpen, member, onRefresh }) {
           {/* Athletic Profile */}
           <div>
             <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Athletic Profile</h4>
-            <div className="grid md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <Label>Event Type</Label>
                 <Input
@@ -427,7 +427,7 @@ export default function EditMemberModal({ open, setOpen, member, onRefresh }) {
           </div>
 
           {/* Toggles */}
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center justify-between rounded-lg border border-border p-3">
               <Label className="mb-0">Is Event Staff</Label>
               <Switch
@@ -445,7 +445,7 @@ export default function EditMemberModal({ open, setOpen, member, onRefresh }) {
           </div>
 
           {/* Role & Approval */}
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <Label>Member Type</Label>
               <Select value={form.memberType} onValueChange={(v) => handleChange("memberType", v)}>

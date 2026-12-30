@@ -28,7 +28,7 @@ export default function ProductFormFields({
   return (
     <div className="space-y-6">
       {/* Basic Info */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1">
           <Label>Name</Label>
           <Input
@@ -109,7 +109,7 @@ export default function ProductFormFields({
       </div>
 
       {/* Pricing */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <div className="space-y-1">
           <Label>Base Price (৳)</Label>
           <Input
@@ -149,7 +149,7 @@ export default function ProductFormFields({
       </div>
 
       {/* Product attributes */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1">
           <Label>Event Name</Label>
           <Input
@@ -201,7 +201,7 @@ export default function ProductFormFields({
       </div>
 
       {/* Multi-value fields */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <MultiValueInput
           label="Colors"
           placeholder="Red,Navy Blue"

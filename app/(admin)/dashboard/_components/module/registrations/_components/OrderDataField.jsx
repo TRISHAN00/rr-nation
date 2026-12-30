@@ -30,7 +30,7 @@ export default function OrderDataField({
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col break-words">
       <span className="text-[9px] uppercase text-muted-foreground font-black tracking-tighter">
         {label}
       </span>
@@ -56,7 +56,7 @@ export default function OrderDataField({
             <button
               type="button"
               onClick={handleAttachmentView}
-              className="flex items-center gap-1.5 h-6 px-2 text-[10px] font-medium border rounded-md bg-secondary/50 hover:bg-secondary text-secondary-foreground transition-all max-w-[180px] truncate group shadow-xs"
+              className="flex items-center gap-1.5 h-6 px-2 text-[10px] font-medium border rounded-md bg-secondary/50 hover:bg-secondary text-secondary-foreground transition-all max-w-full sm:max-w-[180px] truncate group shadow-xs"
               title={isFileObject ? value.name : "Click to view file"}
             >
               {isPdf ? (

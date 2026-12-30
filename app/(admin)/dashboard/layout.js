@@ -15,6 +15,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 const DashboardLayout = ({ children }) => {
   const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleChecked, setRoleChecked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -43,15 +44,17 @@ const DashboardLayout = ({ children }) => {
                 <DashboardSidebar
                   collapsed={sidebarCollapsed}
                   onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+                  mobileOpen={mobileMenuOpen}
+                  onMobileClose={() => setMobileMenuOpen(false)}
                 />
                 <div
                   className={cn(
-                    "flex flex-col transition-all duration-300",
-                    sidebarCollapsed ? "ml-16" : "ml-64",
+                    "flex min-w-0 flex-col transition-all duration-300",
+                    sidebarCollapsed ? "lg:ml-16" : "lg:ml-64",
                   )}
                 >
-                  <DashboardHeader />
-                  <main className="flex-1 p-6">
+                  <DashboardHeader onMenuClick={() => setMobileMenuOpen(true)} />
+                  <main className="min-w-0 flex-1 p-4 md:p-6">
                     <AdminAccessGate>{children}</AdminAccessGate>
                   </main>
                 </div>

@@ -46,7 +46,7 @@ export default function ActionConfirmationModal({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContent className="max-w-[450px]">
+      <AlertDialogContent className="sm:max-w-[450px]">
         <AlertDialogHeader className="flex flex-col items-center text-center">
           <div className={`p-3 rounded-full mb-4 mx-auto ${isApprove ? "bg-emerald-100" : "bg-rose-100"}`}>
             {isApprove ? <CheckCircle2 className="h-8 w-8 text-emerald-600" /> : <AlertTriangle className="h-8 w-8 text-rose-600" />}

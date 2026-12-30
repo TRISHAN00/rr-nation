@@ -45,7 +45,7 @@ export default function ShippingMethodsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold">Shipping Methods</h1>
           <p className="text-sm text-muted-foreground">Delivery speed and charge the customer picks at checkout (e.g. Inside Dhaka ৳60, Outside Dhaka ৳120). Payment (Online or Cash on Delivery) is chosen separately at checkout.</p>

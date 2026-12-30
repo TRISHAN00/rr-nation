@@ -102,7 +102,7 @@ export default function AuditLogPage() {
   }, [load]);
 
   return (
-    <div className="space-y-6 p-6 animate-in fade-in duration-500">
+    <div className="space-y-6 md:p-6 animate-in fade-in duration-500">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Audit Log</h1>
@@ -179,7 +179,7 @@ export default function AuditLogPage() {
       </Card>
 
       {data.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           <span className="text-muted-foreground">
             Page {page} of {data.totalPages} · {data.total} entries
           </span>

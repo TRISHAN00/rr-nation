@@ -120,7 +120,7 @@ export default function GalleryPage() {
             Manage photos from events and community moments
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {selectedImages.length > 0 && (
             <Button variant="destructive" onClick={handleDeleteSelected} className="gap-2">
               <Trash2 className="h-4 w-4" />
@@ -201,7 +201,7 @@ export default function GalleryPage() {
           />
         </div>
         <Select value={filterCategory} onValueChange={setFilterCategory}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder="Category" />
           </SelectTrigger>
           <SelectContent>

@@ -149,7 +149,7 @@ export default function UpdateEvRegFormFieldModal({ open, setOpen, onRefresh, fi
         </DialogHeader>
 
         <div className="space-y-6 py-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Internal Identifier (Database Label) */}
             <div className="space-y-1">
               <label className="text-xs font-medium text-zinc-400">Identifier (ID)</label>
@@ -215,7 +215,7 @@ export default function UpdateEvRegFormFieldModal({ open, setOpen, onRefresh, fi
 
           {["select", "radio", "checkbox"].includes(field.type) && (
             <div className="bg-zinc-950/50 p-4 rounded-md border border-dashed border-zinc-700 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-medium text-zinc-300">Options Management</span>
                 <Button variant="outline" size="sm" onClick={addOption} className="h-8 border-zinc-700">
                   <Plus className="h-4 w-4 mr-1" /> Add Option

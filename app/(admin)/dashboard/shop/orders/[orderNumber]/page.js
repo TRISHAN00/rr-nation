@@ -138,9 +138,9 @@ export default function AdminOrderDetailPage() {
             onUpdated={(updated) => setOrder((prev) => ({ ...prev, ...updated }))}
           />
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card className="border-border bg-card">
-              <CardContent className="space-y-1 p-5 text-sm">
+              <CardContent className="space-y-1 break-words p-5 text-sm">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Customer
                 </p>
@@ -154,7 +154,7 @@ export default function AdminOrderDetailPage() {
             </Card>
 
             <Card className="border-border bg-card">
-              <CardContent className="space-y-1 p-5 text-sm">
+              <CardContent className="space-y-1 break-words p-5 text-sm">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Shipping Address
                 </p>
@@ -166,7 +166,7 @@ export default function AdminOrderDetailPage() {
             </Card>
 
             <Card className="border-border bg-card">
-              <CardContent className="space-y-1 p-5 text-sm">
+              <CardContent className="space-y-1 break-words p-5 text-sm">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Shipping Method
                 </p>

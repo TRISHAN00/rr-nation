@@ -122,7 +122,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
                     <Building2 className="h-8 w-8 text-muted-foreground" />
                   </div>
                 )}
-                <div className="grid flex-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 flex-1 gap-3 sm:grid-cols-2">
                   <InfoItem label="Organization ID" value={organizer.id ? `#${String(organizer.id).padStart(4, "0")}` : "—"} />
                   <InfoItem label="Organization Name" value={organizer.organizationName} />
                   <InfoItem label="Organization Type" value={organizer.organizationType} />
@@ -133,7 +133,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
 
             <section className="space-y-3">
               <SectionTitle>Contact & Address</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoCard title="Official Contact">
                   <InfoItem label="Official Email" value={organizer.officialEmail} />
                   <InfoItem label="Official Phone" value={organizer.officialPhone} />
@@ -148,7 +148,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
 
             <section className="space-y-3">
               <SectionTitle>Registration & Compliance</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoItem label="Registration Number" value={organizer.registrationNumber} />
                 <InfoItem label="TIN Number" value={organizer.tinNumber} />
                 <InfoItem label="Total Events Organized" value={organizer.totalEventsOrganized} />
@@ -159,7 +159,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
 
             <section className="space-y-3">
               <SectionTitle>Bank & Payout</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoItem label="Bank Name" value={organizer.bankName} />
                 <InfoItem label="Bank Branch" value={organizer.bankBranch} />
                 <InfoItem label="Bank Account Name" value={organizer.bankAccountName} />
@@ -170,7 +170,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
 
             <section className="space-y-3">
               <SectionTitle>Documents</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <LinkItem label="Organization Logo" href={organizer.organizationLogo} icon={ExternalLink} />
                 <LinkItem label="NID / Passport Copy" href={organizer.nidOrPassportCopy} icon={FileText} />
                 <LinkItem label="Company Profile PDF" href={organizer.companyProfilePdf} icon={FileText} />
@@ -195,7 +195,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
                     <User className="h-6 w-6 text-muted-foreground" />
                   </div>
                 )}
-                <div className="grid flex-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 flex-1 gap-3 sm:grid-cols-2">
                   <InfoItem label="User ID" value={user.id} />
                   <InfoItem label="Name" value={fullUserName} />
                   <InfoItem label="Email" value={user.email} />
@@ -213,7 +213,7 @@ export default function OrganizerDetailSheet({ isOpen, onOpenChange, organizer }
 
             <section className="space-y-3">
               <SectionTitle>System</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <InfoItem label="Created At" value={organizer.createdAt ? formatDate(organizer.createdAt) : "—"} />
                 <InfoItem label="Updated At" value={organizer.updatedAt ? formatDate(organizer.updatedAt) : "—"} />
                 <InfoItem label="Admin Approval" value={organizer.adminApproval} />

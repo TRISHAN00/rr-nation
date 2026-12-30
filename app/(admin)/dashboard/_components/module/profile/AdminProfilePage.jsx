@@ -262,7 +262,7 @@ export default function AdminProfilePage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSaveProfile} className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="firstName">First name</Label>
                 <Input
@@ -281,7 +281,7 @@ export default function AdminProfilePage() {
                 />
               </div>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="userName">Username</Label>
                 <Input
@@ -342,7 +342,7 @@ export default function AdminProfilePage() {
                 autoComplete="current-password"
               />
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="newPassword">New password</Label>
                 <PasswordInput
@@ -368,7 +368,7 @@ export default function AdminProfilePage() {
               </div>
             </div>
 
-            <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
               {ruleResults.map((rule) => (
                 <li
                   key={rule.label}

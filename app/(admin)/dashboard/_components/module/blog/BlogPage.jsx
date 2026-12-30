@@ -245,7 +245,7 @@ export default function BlogPage() {
               </div>
             </CardHeader>
             <CardContent className="pt-0">
-              <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   <Clock className="h-4 w-4" />
                   {post.date}

@@ -5,7 +5,7 @@ import { Users, Wallet } from "lucide-react";
 
 export default function DashboardEventCardTotalReg({ event }) {
   return (
-    <div className="flex items-center gap-8 ml-auto">
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-3 sm:ml-auto">
       {/* Registrations */}
       <div className="flex items-center gap-3">
         <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10">

@@ -36,7 +36,7 @@ export default function DashboardEventDetails({ event }) {
 
       {/* ---------- MAIN INFO ---------- */}
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="px-4 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {/* Thumbnail */}
             <div className="md:col-span-1">
@@ -60,7 +60,7 @@ export default function DashboardEventDetails({ event }) {
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <CardTitle className="text-2xl">{event.name}</CardTitle>
+                    <CardTitle className="text-xl sm:text-2xl">{event.name}</CardTitle>
                     <p className="text-sm text-muted-foreground mt-1">
                       Organized by{" "}
                       <span className="font-medium">{event.organizerName}</span>
@@ -81,7 +81,7 @@ export default function DashboardEventDetails({ event }) {
               {/* Meta Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span>
                     {new Date(event.date).toLocaleDateString("en-US", {
                       weekday: "short",
@@ -93,17 +93,17 @@ export default function DashboardEventDetails({ event }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span>{event.time}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span>{event.address}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-muted-foreground" />
+                  <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span className="capitalize">{event.eventType} event</span>
                 </div>
               </div>
@@ -125,7 +125,7 @@ export default function DashboardEventDetails({ event }) {
         <h3 className="text-lg font-semibold mb-4">Event Packages</h3>
 
         {event?.packages?.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {event.packages.map((pkg) => (
               <DashboardPackageCard key={pkg.id} pkg={pkg} />
             ))}

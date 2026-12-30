@@ -69,7 +69,7 @@ export default function SettingsPage() {
           <CardDescription>How visitors can reach you</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
@@ -116,7 +116,7 @@ export default function SettingsPage() {
           <CardDescription>Connect your social media accounts</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="facebook">Facebook</Label>
               <div className="relative">
@@ -161,7 +161,7 @@ export default function SettingsPage() {
           <CardDescription>Numbers displayed on your website</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="events">Successful Events</Label>
               <Input id="events" type="number" defaultValue="100" />

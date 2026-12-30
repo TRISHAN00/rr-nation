@@ -131,7 +131,7 @@ export default function EditBrandModal({ open, setOpen, brand, onRefresh }) {
             )}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1">
               <Label>Name</Label>
               <Input value={form.name} onChange={(e) => handleChange("name", e.target.value)} />

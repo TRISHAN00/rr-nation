@@ -151,7 +151,7 @@ export default function TestimonialsPage() {
       </div>
 
       {/* Testimonials Grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {filteredTestimonials.map((testimonial) => (
           <Card key={testimonial.id} className="transition-all hover:shadow-md">
             <CardContent className="pt-6">
@@ -181,7 +181,7 @@ export default function TestimonialsPage() {
               <p className="text-card-foreground mb-4 leading-relaxed">
                 &quot;{testimonial.quote}&quot;
               </p>
-              <div className="flex items-center justify-between border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={testimonial.avatar} />

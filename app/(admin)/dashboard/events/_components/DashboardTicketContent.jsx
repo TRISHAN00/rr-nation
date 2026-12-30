@@ -15,7 +15,7 @@ export default function DashboardTicketContent({ event }) {
           Registration Tickets
         </h4>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {event?.packages?.map((pkg) => (
             <DashboardPackageCard key={pkg.id} pkg={pkg} />
           ))}

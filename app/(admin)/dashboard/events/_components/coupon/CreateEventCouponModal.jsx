@@ -117,7 +117,7 @@ export default function CreateEventCouponModal({ open, setOpen, onCoupons, event
           {coupons.map((coupon, index) => (
             <div
               key={index}
-              className="grid md:grid-cols-5 gap-3 border p-3 rounded-lg bg-muted/30"
+              className="grid grid-cols-1 md:grid-cols-5 gap-3 border p-3 rounded-lg bg-muted/30"
             >
               {/* Code */}
               <Input
@@ -179,7 +179,7 @@ export default function CreateEventCouponModal({ open, setOpen, onCoupons, event
         </div>
 
         {/* Actions */}
-        <div className="flex justify-between pt-4">
+        <div className="flex flex-wrap justify-between gap-3 pt-4">
           <Button variant="outline" onClick={addCoupon}>
             <Plus className="h-4 w-4 mr-1" /> Add More
           </Button>
